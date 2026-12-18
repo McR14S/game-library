@@ -57,25 +57,25 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 
 ### Retos
 
-- [ ] `git switch -c feat/database` desde `main` actualizada.
-- [ ] Crear `compose.yaml` con el servicio `db` (`postgres:16-alpine`, `.env`, volumen, puerto, healthcheck).
-- [ ] `docker compose up -d db` y verificar `healthy` con `docker compose ps`.
-- [ ] Conectarte con `psql` y comprobar que la base está vacía.
-- [ ] Escribir `apps/api/db/migrations/001-create-tables.sql` con `games`, `entries`, restricciones e índice.
-- [ ] Implementar el runner de migraciones en `apps/api` (`schema_migrations`, transacción por migración, `npm run migrate`). **No lo hagas correr automáticamente al arrancar la API.**
-- [ ] Correr migraciones dos veces: la segunda no hace nada. Verificar con `\dt` y `SELECT * FROM schema_migrations`.
-- [ ] Escribir `apps/api/db/seeds/seed.sql` idempotente con los 5 juegos de ejemplo y correrlo dos veces.
-- [ ] Probar a mano que la base **rechaza**: `status` inválido, `score` 11, `hours_played` negativo, `end_date` anterior a `start_date`, juego duplicado en la biblioteca.
-- [ ] Escribir y correr las 6 consultas de práctica del doc 03.
-- [ ] Commit: `feat(database): add schema, migrations and seed`. Cerrar la fase con merge a `main` y push.
+- [x] `git switch -c feat/database` desde `main` actualizada.
+- [x] Crear `compose.yaml` con el servicio `db` (`postgres:16-alpine`, `.env`, volumen, puerto, healthcheck).
+- [x] `docker compose up -d db` y verificar `healthy` con `docker compose ps`.
+- [x] Conectarte con `psql` y comprobar que la base está vacía.
+- [x] Escribir `apps/api/db/migrations/001-create-tables.sql` con `games`, `entries`, restricciones e índice.
+- [x] Implementar el runner de migraciones en `apps/api` (`schema_migrations`, transacción por migración, `npm run migrate`). **No lo hagas correr automáticamente al arrancar la API.**
+- [x] Correr migraciones dos veces: la segunda no hace nada. Verificar con `\dt` y `SELECT * FROM schema_migrations`.
+- [x] Escribir `apps/api/db/seeds/seed.sql` idempotente con los 5 juegos de ejemplo y correrlo dos veces.
+- [x] Probar a mano que la base **rechaza**: `status` inválido, `score` 11, `hours_played` negativo, `end_date` anterior a `start_date`, juego duplicado en la biblioteca.
+- [x] Escribir y correr las 6 consultas de práctica del doc 03.
+- [x] Commit: `feat(database): add schema, migrations and seed`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
-- [ ] `docker compose down -v && docker compose up -d db` + migrar + seedear deja la base lista y repetible.
-- [ ] Las 6 consultas dan resultados razonables con el seed.
-- [ ] Todos los intentos inválidos fallan con error de constraint.
-- [ ] El esquema real coincide con lo documentado en `03-modelo-de-datos.md` (si cambiaste algo, avisame).
-- [ ] Rama `feat/database` fusionada en `main` y subida.
+- [x] `docker compose down -v && docker compose up -d db` + migrar + seedear deja la base lista y repetible.
+- [x] Las 6 consultas dan resultados razonables con el seed.
+- [x] Todos los intentos inválidos fallan con error de constraint.
+- [x] El esquema real coincide con lo documentado en `03-modelo-de-datos.md` (si cambiaste algo, avisame).
+- [x] Rama `feat/database` fusionada en `main` y subida.
 
 ### Autoevaluación
 

@@ -75,7 +75,7 @@ Las guías técnicas (`03` a `07`) se leen **cuando llegás a su fase**, no toda
 Se marca acá a medida que cerramos cada fase.
 
 - [x] **Fase 0** — Decisiones, repo, git y esqueleto de carpetas
-- [ ] **Fase 1** — PostgreSQL en Docker, migraciones y seed
+- [x] **Fase 1** — PostgreSQL en Docker, migraciones y seed
 - [ ] **Fase 2** — API NestJS con CRUD de `/api/entries` y health checks
 - [ ] **Fase 3** — Frontend React usable (listar, filtrar, crear, editar, borrar)
 - [ ] **Fase 4** — Docker: imágenes de producción y Compose completo
