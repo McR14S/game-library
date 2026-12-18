@@ -27,17 +27,17 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 - [x] Crear `apps/api` con NestJS y verificar que `npm run start:dev` levante y responda el "Hello World".
 - [x] Crear `apps/web` con Vite + React + TypeScript en `apps/web/` (sin carpeta anidada) y verificar que `npm run dev` funcione.
 - [x] Crear el repositorio remoto vacío en GitHub (`McR14S/game-library`) y pushear `main` (`git push -u origin main`).
-- [ ] Crear `.env.example` con las variables del doc 02 y copiarlo a tu `.env` local (que no se commitea).
-- [ ] Crear el `README.md` de la raíz con 5 líneas: qué es la app, stack y cómo se levanta cada app por ahora.
-- [ ] Crear `infra/k8s/.gitkeep` (la carpeta se llena en Fase 5).
-- [ ] Commit y push: `chore: add env example and root README`.
+- [x] Crear `.env.example` con las variables del doc 02 y copiarlo a tu `.env` local (que no se commitea).
+- [x] Crear el `README.md` de la raíz con 5 líneas: qué es la app, stack y cómo se levanta cada app por ahora.
+- [x] Crear `infra/k8s/.gitkeep` (la carpeta se llena en Fase 5).
+- [x] Commit y push: `chore: add env example and root README`.
 
 ### Definición de terminado
 
 - [x] `git status` limpio y `node_modules`/`.env` fuera de git.
 - [x] API y web arrancan por separado con `npm run dev` / `start:dev`.
 - [x] `documentation/` está en el repo y en GitHub.
-- [ ] Existen `.env.example`, `README.md` de la raíz e `infra/k8s/`.
+- [x] Existen `.env.example`, `README.md` de la raíz e `infra/k8s/`.
 
 ### Autoevaluación
 
