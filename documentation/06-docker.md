@@ -75,6 +75,31 @@ docker compose down -v             # apagar y BORRAR datos (¡cuidado!)
 
 > `docker compose exec` usa el valor de usuario/base de tu `.env`. Si usás otros nombres, cambialos.
 
+### Interfaz gráfica (opcional)
+
+Para mirar las tablas de forma cómoda mientras trabajás, hay dos opciones:
+
+- **App de escritorio** (DBeaver Community es gratis; TablePlus en macOS). Conectás con host `localhost`, puerto `5432`, base `game_library`, usuario `game_library` y la contraseña de tu `.env`. Desde tu máquina el host es `localhost`; `db` es solo el nombre interno entre contenedores.
+- **pgAdmin dentro de Compose**, como servicio opcional con `profiles: ["tools"]` para que no arranque con `docker compose up`:
+
+  ```yaml
+    pgadmin:
+      image: dpage/pgadmin4:latest
+      profiles: ["tools"]
+      environment:
+        PGADMIN_DEFAULT_EMAIL: admin@example.com
+        PGADMIN_DEFAULT_PASSWORD: admin
+      ports:
+        - "5050:80"
+      depends_on:
+        db:
+          condition: service_healthy
+  ```
+
+  Se levanta con `docker compose --profile tools up -d pgadmin` y se abre en `http://localhost:5050`. Al registrar el servidor desde pgAdmin, el host es `db` (está en la misma red de Compose) y el puerto `5432`.
+
+`psql` sigue siendo la herramienta principal de la fase: la interfaz gráfica es comodidad, no reemplaza practicar SQL.
+
 ---
 
 ## Parte 2 — Todo en Compose (Fase 4)
