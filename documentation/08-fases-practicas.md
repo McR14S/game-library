@@ -3,8 +3,9 @@
 El plan de trabajo. Cada fase tiene:
 
 - **Meta** y **lo que vas a aprender**.
+- **Rama sugerida** (ver [`02-estructura-del-repositorio.md`](./02-estructura-del-repositorio.md#ramas-y-flujo-de-trabajo)): las ramas y los commits van en **inglés**.
 - **Retos**: lo que hacés vos. Se marcan a medida que se completan.
-- **Definición de terminado**: sin esto, no se pasa a la siguiente.
+- **Definición de terminado**: sin esto, no se pasa a la siguiente. Al cerrarla: merge de la rama a `main` y push.
 - **Autoevaluación**: preguntas para responder en voz alta.
 
 Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días). Depende de tu ritmo; las fechas no importan, el orden sí.
@@ -13,37 +14,40 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 
 ---
 
-## Fase 0 — Decisiones, repo y esqueleto · S
+## Fase 0 — Decisiones, repo y esqueleto · S · directo en `main`
 
 **Meta:** dejar el terreno listo. Repositorio, carpetas, git y las dos apps arrancando con el "hola mundo".
 
-**Vas a aprender:** estructura de monorepo, git desde el día uno, variables de entorno, scaffolding de Nest y Vite.
+**Vas a aprender:** estructura de monorepo, git desde el día uno, repositorio remoto, variables de entorno, scaffolding de Nest y Vite.
 
 ### Retos
 
 - [x] Decisiones confirmadas y documentación ubicada en `~/Dev/projects-mixtos/game-library/documentation/` (ver [`09-preguntas-abiertas.md`](./09-preguntas-abiertas.md)).
-- [ ] `git init` en `~/Dev/projects-mixtos/game-library/` + `.gitignore` de [`02-estructura-del-repositorio.md`](./02-estructura-del-repositorio.md).
-- [ ] Crear `.env.example` y tu `.env` local (sin commitear el `.env`).
-- [ ] Crear `apps/api` con NestJS (por ejemplo `npx @nestjs/cli new api --package-manager npm --skip-git` dentro de `apps/`). Verificar que `npm run start:dev` levante y responda el "Hello World".
-- [ ] Crear `apps/web` con Vite + React + TypeScript (`npm create vite@latest web -- --template react-ts` dentro de `apps/`). Verificar que `npm run dev` muestre la página de Vite.
-- [ ] Crear `infra/k8s/` vacío (se llena en Fase 5; si git no lo trackea, un `.gitkeep`).
-- [ ] README de la raíz con 5 líneas: qué es la app, stack y cómo se levanta cada app por ahora.
-- [ ] Primer commit: `chore: estructura inicial del proyecto`.
+- [x] `git init` en `~/Dev/projects-mixtos/game-library/`, `.gitignore` en la raíz y primer commit con tu identidad configurada.
+- [x] Crear `apps/api` con NestJS y verificar que `npm run start:dev` levante y responda el "Hello World".
+- [x] Crear `apps/web` con Vite + React + TypeScript en `apps/web/` (sin carpeta anidada) y verificar que `npm run dev` funcione.
+- [x] Crear el repositorio remoto vacío en GitHub (`McR14S/game-library`) y pushear `main` (`git push -u origin main`).
+- [ ] Crear `.env.example` con las variables del doc 02 y copiarlo a tu `.env` local (que no se commitea).
+- [ ] Crear el `README.md` de la raíz con 5 líneas: qué es la app, stack y cómo se levanta cada app por ahora.
+- [ ] Crear `infra/k8s/.gitkeep` (la carpeta se llena en Fase 5).
+- [ ] Commit y push: `chore: add env example and root README`.
 
 ### Definición de terminado
 
-- [ ] `git status` limpio y `node_modules`/`.env` fuera de git (`git check-ignore -v .env`).
-- [ ] API y web arrancan por separado con `npm run dev` / `start:dev`.
-- [ ] `documentation/` está en el repo.
+- [x] `git status` limpio y `node_modules`/`.env` fuera de git.
+- [x] API y web arrancan por separado con `npm run dev` / `start:dev`.
+- [x] `documentation/` está en el repo y en GitHub.
+- [ ] Existen `.env.example`, `README.md` de la raíz e `infra/k8s/`.
 
 ### Autoevaluación
 
 1. ¿Por qué `.env.example` sí se commitea y `.env` no?
-2. ¿Qué ventaja tiene que cada app tenga su propio `package.json` en este caso?
+2. ¿Qué diferencia hay entre un commit y un push?
+3. ¿Qué ventaja tiene que cada app tenga su propio `package.json` en este caso?
 
 ---
 
-## Fase 1 — PostgreSQL en Docker, migraciones y seed · M
+## Fase 1 — PostgreSQL en Docker, migraciones y seed · M · rama `feat/database`
 
 **Meta:** una base de datos real, creada y versionada por migraciones, con datos de ejemplo y consultas probadas en `psql`.
 
@@ -53,16 +57,17 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 
 ### Retos
 
-- [ ] Crear `compose.yaml` con el servicio `db` (postgres:16-alpine, `.env`, volumen, puerto, healthcheck).
+- [ ] `git switch -c feat/database` desde `main` actualizada.
+- [ ] Crear `compose.yaml` con el servicio `db` (`postgres:16-alpine`, `.env`, volumen, puerto, healthcheck).
 - [ ] `docker compose up -d db` y verificar `healthy` con `docker compose ps`.
 - [ ] Conectarte con `psql` y comprobar que la base está vacía.
-- [ ] Escribir `apps/api/db/migrations/001-crear-tablas.sql` con `juegos`, `entradas`, restricciones e índice.
+- [ ] Escribir `apps/api/db/migrations/001-create-tables.sql` con `games`, `entries`, restricciones e índice.
 - [ ] Implementar el runner de migraciones en `apps/api` (`schema_migrations`, transacción por migración, `npm run migrate`). **No lo hagas correr automáticamente al arrancar la API.**
 - [ ] Correr migraciones dos veces: la segunda no hace nada. Verificar con `\dt` y `SELECT * FROM schema_migrations`.
-- [ ] Escribir `seed.sql` idempotente con los 5 juegos de ejemplo y correrlo dos veces.
-- [ ] Probar a mano que la base **rechaza**: estado inválido, puntaje 11, horas negativas, `fecha_fin` anterior a `fecha_inicio`, juego duplicado en biblioteca.
+- [ ] Escribir `apps/api/db/seeds/seed.sql` idempotente con los 5 juegos de ejemplo y correrlo dos veces.
+- [ ] Probar a mano que la base **rechaza**: `status` inválido, `score` 11, `hours_played` negativo, `end_date` anterior a `start_date`, juego duplicado en la biblioteca.
 - [ ] Escribir y correr las 6 consultas de práctica del doc 03.
-- [ ] Commit: `feat(db): agrega esquema, migraciones y seed`.
+- [ ] Commit: `feat(database): add schema, migrations and seed`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
@@ -70,17 +75,18 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 - [ ] Las 6 consultas dan resultados razonables con el seed.
 - [ ] Todos los intentos inválidos fallan con error de constraint.
 - [ ] El esquema real coincide con lo documentado en `03-modelo-de-datos.md` (si cambiaste algo, avisame).
+- [ ] Rama `feat/database` fusionada en `main` y subida.
 
 ### Autoevaluación
 
 1. ¿Por qué los datos sobreviven a `docker compose down` pero no a `down -v`?
-2. ¿Qué hace `ON DELETE CASCADE` y por qué `juego_id` es `UNIQUE`?
+2. ¿Qué hace `ON DELETE CASCADE` y por qué `game_id` es `UNIQUE`?
 3. ¿Cómo garantiza el runner que una migración no se aplique dos veces? ¿Qué pasa si la migración falla a mitad de camino?
-4. ¿Por qué `entradas.estado` es `CHECK` y no `ENUM`? ¿Qué trade-off hay?
+4. ¿Por qué `entries.status` es `CHECK` y no `ENUM`? ¿Qué trade-off hay?
 
 ---
 
-## Fase 2 — API NestJS · L
+## Fase 2 — API NestJS · L · rama `feat/api`
 
 **Meta:** API REST completa sobre la base de la Fase 1, con validación, errores correctos, health checks y pruebas básicas.
 
@@ -90,28 +96,29 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 
 ### Retos
 
+- [ ] `git switch -c feat/api` desde `main` actualizada.
 - [ ] `ConfigModule` global + validación de variables de entorno al arrancar (`PORT`, `DATABASE_URL`).
 - [ ] `DatabaseModule` global con el `pg.Pool` y cierre en shutdown; `enableShutdownHooks()` y `listen(port, '0.0.0.0')` en `main.ts`.
 - [ ] `HealthModule`: `/api/health/live` (sin base) y `/api/health/ready` (`SELECT 1`, 503 si falla).
 - [ ] Prefijo global `/api` y `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`).
-- [ ] DTOs de crear, actualizar y filtros con todas las validaciones del contrato.
-- [ ] `EntradasRepository` (interfaz + implementación `pg`) con:
+- [ ] DTOs de crear, actualizar y filtros con todas las validaciones del contrato (`CreateEntryDto`, `UpdateEntryDto`, `ListEntriesQueryDto`).
+- [ ] `EntriesRepository` (interfaz + implementación `pg`) con:
   - [ ] listado con `JOIN` y filtros opcionales parametrizados (`$1`, `$2`),
   - [ ] obtener por id,
   - [ ] alta en **transacción** (upsert del juego + insert de la entrada),
   - [ ] actualización parcial con lista blanca de columnas,
   - [ ] baja con `RETURNING id`.
-- [ ] `EntradasService` con las reglas de negocio (puntaje solo si está terminado, fechas coherentes, duplicados → 409).
-- [ ] Traducir errores de Postgres (`23505`, `23514`, `23502`, `22P02`) a 409/400/404 con mensajes claros.
-- [ ] `EntradasController`: endpoints y códigos HTTP del contrato (201 al crear, 204 al borrar).
+- [ ] `EntriesService` con las reglas de negocio (`score` solo si está terminado, fechas coherentes, duplicados → 409).
+- [ ] Traducir errores de Postgres (`23505`, `23514`, `23502`, `22P02`) a 409/400/404 con mensajes claros (en inglés).
+- [ ] `EntriesController`: endpoints y códigos HTTP del contrato (201 al crear, 204 al borrar) sobre `/api/entries`.
 - [ ] Probar TODO el contrato con `curl`, incluidos los casos de error.
 - [ ] Tests unitarios del service con un repositorio falso (mínimo 4 casos).
 - [ ] (Deseable) 3–5 tests e2e con `supertest` contra una base de test.
-- [ ] Commit: `feat(api): agrega CRUD de entradas y health checks`.
+- [ ] Commit: `feat(api): add entries CRUD and health checks`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
-La de [`04-backend-nestjs.md`](./04-backend-nestjs.md#definición-de-terminado-de-la-fase-2).
+La de [`04-backend-nestjs.md`](./04-backend-nestjs.md#definición-de-terminado-de-la-fase-2), más la rama fusionada en `main`.
 
 ### Autoevaluación
 
@@ -119,7 +126,7 @@ Las 6 preguntas de [`04-backend-nestjs.md`](./04-backend-nestjs.md#autoevaluaci�
 
 ---
 
-## Fase 3 — Frontend React · L
+## Fase 3 — Frontend React · L · rama `feat/frontend`
 
 **Meta:** una SPA usable que consume la API real y cubre todo el CRUD con buenos estados de UI.
 
@@ -129,22 +136,23 @@ Las 6 preguntas de [`04-backend-nestjs.md`](./04-backend-nestjs.md#autoevaluaci�
 
 ### Retos
 
+- [ ] `git switch -c feat/frontend` desde `main` actualizada.
 - [ ] Instalar `react-router-dom` y definir las rutas del doc 05 con un layout simple.
 - [ ] Configurar el proxy `/api` → `http://localhost:3000` en `vite.config.ts`.
-- [ ] `lib/api.ts`: `request<T>` con `ApiError` (status + mensaje), manejo de 204 y de error de red.
-- [ ] `features/entradas/types.ts` y `api.ts` con las 5 funciones.
-- [ ] `useEntradas(filtros)` con estados `cargando/error/datos`, recarga y protección contra respuestas viejas.
-- [ ] `ListadoPage`: filtros sincronizados con la URL, tarjetas, contador, estados vacío/cargando/error.
-- [ ] `DetallePage`: datos, 404 amigable, botón editar y eliminar con confirmación.
-- [ ] `FormularioPage`: creación y edición con el mismo componente; validación básica en cliente; mostrar errores 400/409 de la API; deshabilitar mientras envía; navegar al guardar.
-- [ ] `EstadoBadge` con colores por estado y estilos responsive mínimos.
-- [ ] Probar a mano todos los flujos, incluidos: recargar `/entradas/1`, ir atrás después de filtrar, título repetido (409), API apagada (error de red).
+- [ ] `lib/api.ts`: `request<T>` con `ApiError` (status + message), manejo de 204 y de error de red.
+- [ ] `features/entries/types.ts` y `api.ts` con las 5 funciones (`listEntries`, `getEntry`, `createEntry`, `updateEntry`, `deleteEntry`).
+- [ ] `useEntries(filters)` con estados `loading/error/data`, recarga y protección contra respuestas viejas.
+- [ ] `EntriesListPage`: filtros sincronizados con la URL, tarjetas, contador, estados vacío/cargando/error.
+- [ ] `EntryDetailPage`: datos, 404 amigable, botón editar y eliminar con confirmación.
+- [ ] `EntryFormPage`: creación y edición con el mismo componente; validación básica en cliente; mostrar errores 400/409 de la API; deshabilitar mientras envía; navegar al guardar.
+- [ ] `StatusBadge` con colores por estado y estilos responsive mínimos.
+- [ ] Probar a mano todos los flujos, incluidos: recargar `/entries/1`, ir atrás después de filtrar, título repetido (409), API apagada (error de red).
 - [ ] `npm run build` sin errores.
-- [ ] Commit: `feat(web): agrega biblioteca con CRUD completo`.
+- [ ] Commit: `feat(web): add game library with full CRUD`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
-La de [`05-frontend-react.md`](./05-frontend-react.md#definición-de-terminado-de-la-fase-3).
+La de [`05-frontend-react.md`](./05-frontend-react.md#definición-de-terminado-de-la-fase-3), más la rama fusionada en `main`.
 
 ### Autoevaluación
 
@@ -152,7 +160,7 @@ Las 6 preguntas de [`05-frontend-react.md`](./05-frontend-react.md#autoevaluaci�
 
 ---
 
-## Fase 4 — Docker: todo el sistema en Compose · M
+## Fase 4 — Docker: todo el sistema en Compose · M · rama `feat/docker`
 
 **Meta:** levantar la app completa con un comando, con imágenes de producción y migraciones automáticas como paso previo.
 
@@ -162,6 +170,7 @@ Las 6 preguntas de [`05-frontend-react.md`](./05-frontend-react.md#autoevaluaci�
 
 ### Retos
 
+- [ ] `git switch -c feat/docker` desde `main` actualizada.
 - [ ] `Dockerfile` multi-etapa de `apps/api` (deps → build → runtime, `USER node`, incluye runner compilado y `.sql`).
 - [ ] `Dockerfile` multi-etapa de `apps/web` + `nginx.conf` (fallback de SPA + proxy `/api` sin barra final en `proxy_pass`).
 - [ ] `.dockerignore` en las dos apps.
@@ -171,11 +180,11 @@ Las 6 preguntas de [`05-frontend-react.md`](./05-frontend-react.md#autoevaluaci�
 - [ ] Prueba de fuego: `down -v` → `up -d --build` → app usable desde cero.
 - [ ] Verificar la imagen de la API: `docker compose exec api ls` (sin `src`, sin devDependencies), `whoami` → `node`.
 - [ ] Completar el `README.md` de la raíz con los comandos de desarrollo y de Compose.
-- [ ] Commit: `chore(docker): agrega imágenes de producción y compose completo`.
+- [ ] Commit: `chore(docker): add production images and full compose setup`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
-La de [`06-docker.md`](./06-docker.md#definición-de-terminado-de-la-fase-4).
+La de [`06-docker.md`](./06-docker.md#definición-de-terminado-de-la-fase-4), más la rama fusionada en `main`.
 
 ### Autoevaluación
 
@@ -183,7 +192,7 @@ Las 7 preguntas de [`06-docker.md`](./06-docker.md#autoevaluación).
 
 ---
 
-## Fase 5 — Kubernetes local · L
+## Fase 5 — Kubernetes local · L · rama `feat/kubernetes`
 
 **Meta:** desplegar las mismas imágenes en un clúster local, con Postgres persistente, migraciones como Job, probes, ConfigMap/Secret e Ingress.
 
@@ -193,7 +202,8 @@ Las 7 preguntas de [`06-docker.md`](./06-docker.md#autoevaluación).
 
 ### Retos
 
-- [ ] Habilitar Kubernetes en Docker Desktop **o** crear un clúster kind. Verificar contexto y nodo Ready.
+- [ ] `git switch -c feat/kubernetes` desde `main` actualizada.
+- [ ] Habilitar Kubernetes en Docker Desktop. Verificar contexto (`docker-desktop`) y nodo Ready.
 - [ ] Instalar ingress-nginx y verificar el controlador Running.
 - [ ] `namespace.yaml` y crear el Secret `db-credentials` con `kubectl create secret` (sin commitear secretos).
 - [ ] `db`: PVC, Deployment (`Recreate`, `replicas: 1`, healthcheck `pg_isready`, volumen) y Service `db`. Verificar `Ready` y endpoints.
@@ -201,16 +211,16 @@ Las 7 preguntas de [`06-docker.md`](./06-docker.md#autoevaluación).
 - [ ] `api`: ConfigMap, Deployment (envFrom, probes live/ready, resources) y Service.
 - [ ] `web`: Deployment (probe `/`, resources) y Service.
 - [ ] Probar con `port-forward` antes del Ingress: `svc/web` y `svc/api`.
-- [ ] `ingress.yaml` con `/api` → api:3000 y `/` → web:80. Probar la app completa por `http://localhost` (o `:8080` en kind).
+- [ ] `ingress.yaml` con `/api` → api:3000 y `/` → web:80. Probar la app completa por `http://localhost`.
 - [ ] Forzar errores a propósito y diagnosticarlos con `describe`/`logs`/`endpoints`: tag inexistente, selector cambiado, `DATABASE_URL` con `localhost`. Anotar qué viste en cada caso.
 - [ ] Cambiar el tag de la imagen de la API a una versión nueva, reconstruir, aplicar y ver el rollout.
 - [ ] Borrar el namespace y volver a desplegar todo desde cero siguiendo el README.
 - [ ] Agregar la sección de Kubernetes al `README.md`.
-- [ ] Commit: `chore(k8s): agrega manifiestos y despliegue local`.
+- [ ] Commit: `chore(k8s): add manifests and local deployment`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
-La de [`07-kubernetes.md`](./07-kubernetes.md#definición-de-terminado-de-la-fase-5).
+La de [`07-kubernetes.md`](./07-kubernetes.md#definición-de-terminado-de-la-fase-5), más la rama fusionada en `main`.
 
 ### Autoevaluación
 
@@ -218,14 +228,14 @@ Las 7 preguntas de [`07-kubernetes.md`](./07-kubernetes.md#autoevaluación-para-
 
 ---
 
-## Fase 6 — Mejoras (elegir 2 o 3) · variable
+## Fase 6 — Mejoras (elegir 2 o 3) · variable · rama `feat/<mejora>`
 
-El MVP ya está. Estas son mejoras para seguir aprendiendo; **no se hacen todas**. Elegí las que más te sirvan para tu objetivo (por ejemplo, entrevistas o portafolio) y anotalas acá.
+El MVP ya está. Estas son mejoras para seguir aprendiendo; **no se hacen todas**. Elegí las que más te sirvan para tu objetivo (por ejemplo, entrevistas o portafolio) y anotalas acá. Cada una va en su propia rama y con su propio commit/PR.
 
 | Mejora | Qué aprendés | Tamaño |
 |---|---|---|
-| **Multiusuario + auth** (`usuarios`, `usuario_id` en `entradas`, registro/login con hash de contraseña + JWT, guard en Nest, pantallas de login en React) | migraciones que no rompen datos existentes, seguridad, guards, contexto de usuario | L |
-| **Estadísticas** (`GET /api/estadisticas` + dashboard simple) | `GROUP BY`, `AVG`, `COUNT FILTER`, gráficos simples | S |
+| **Multiusuario + auth** (`users`, `user_id` en `entries`, registro/login con hash de contraseña + JWT, guard en Nest, pantallas de login en React) | migraciones que no rompen datos existentes, seguridad, guards, contexto de usuario | L |
+| **Estadísticas** (`GET /api/stats` + dashboard simple) | `GROUP BY`, `AVG`, `COUNT FILTER`, gráficos simples | S |
 | **Paginación y orden** en el listado | `LIMIT/OFFSET`, orden seguro con lista blanca, UX de paginación | S |
 | **TanStack Query** en el frontend | caché, invalidación, mutaciones, menos código manual | S |
 | **Tests e2e del frontend** (Vitest + Testing Library) | testing de componentes y de flujos | M |
@@ -247,9 +257,9 @@ El MVP ya está. Estas son mejoras para seguir aprendiendo; **no se hacen todas*
 
 ```text
 Fase: 2
-Estoy en: endpoint POST /api/entradas
+Estoy en: POST /api/entries
 Intenté: crear el repository con transacción
-Error: "error: duplicate key value violates unique constraint ..." y responde 500
+Error: "duplicate key value violates unique constraint ..." y responde 500
 Ya probé: ...
 Pista por favor.
 ```

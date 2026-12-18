@@ -19,11 +19,11 @@ game-library/
 │   │   ├── src/
 │   │   │   ├── main.ts
 │   │   │   ├── app.module.ts
-│   │   │   ├── database/         # módulo con el Pool de pg
+│   │   │   ├── database/         # módulo con el Pool de pg + migrate.ts
 │   │   │   ├── health/           # /api/health/live y /api/health/ready
-│   │   │   └── entradas/         # controller, service, repository, dto
+│   │   │   └── entries/          # controller, service, repository, dto
 │   │   ├── db/
-│   │   │   ├── migrations/       # 001-crear-tablas.sql, 002-...
+│   │   │   ├── migrations/       # 001-create-tables.sql, 002-...
 │   │   │   └── seeds/            # datos de ejemplo
 │   │   ├── test/                 # e2e (opcional en MVP)
 │   │   ├── Dockerfile            # aparece en Fase 4
@@ -38,14 +38,15 @@ game-library/
 │       │   ├── App.tsx
 │       │   ├── router.tsx
 │       │   ├── lib/api.ts        # wrapper de fetch
-│       │   ├── components/ui/    # botones, badge, modal, etc.
+│       │   ├── components/ui/    # botones, badge, spinner, etc.
+│       │   ├── pages/NotFoundPage.tsx
 │       │   └── features/
-│       │       └── entradas/
+│       │       └── entries/
 │       │           ├── api.ts
 │       │           ├── types.ts
-│       │           ├── pages/
-│       │           ├── components/
-│       │           └── hooks/
+│       │           ├── components/   # EntryCard, StatusBadge, EntriesFilters
+│       │           ├── hooks/        # useEntries
+│       │           └── pages/        # EntriesListPage, EntryDetailPage, EntryFormPage
 │       ├── public/
 │       ├── Dockerfile            # aparece en Fase 4
 │       ├── nginx.conf            # aparece en Fase 4
@@ -79,32 +80,40 @@ game-library/
 - **`documentation` está en la raíz.** Es la fuente de verdad del proceso: decisiones, plan y guías.
 - **Kustomize/Helm no aparecen todavía.** Cuando haya dos entornos (local y "producción"), se refactoriza. Primero YAML plano y entendible.
 
-> **Ubicación confirmada:** el repo vive en `~/Dev/projects-mixtos/game-library/`, cumpliendo la regla de organizar los proyectos por lenguaje en `~/Dev`. La carpeta `documentation/` ya está ahí y el código de `apps/` e `infra/` se crea dentro de ese mismo repo.
+> **Ubicación confirmada:** el repo vive en `~/Dev/projects-mixtos/game-library/`, cumpliendo la regla de organizar los proyectos por lenguaje en `~/Dev`. Remoto: `https://github.com/McR14S/game-library.git` (`origin`).
 
 ---
 
 ## Convenciones
 
-### Idioma
+### Idioma: todo el código en inglés
 
-- **Dominio, tablas, columnas, rutas y campos JSON: en español** (`juegos`, `entradas`, `estado`, `puntaje`, `/api/entradas`).
-- **Infraestructura y framework: en inglés estándar** (`AppModule`, `main.ts`, `Dockerfile`, `package.json`).
-- Nombres de archivo en `kebab-case`; clases en `PascalCase`; variables y funciones en `camelCase`; constantes en `UPPER_SNAKE_CASE`.
-- En SQL: tablas y columnas en `snake_case` (`juego_id`, `horas_jugadas`, `creado_en`).
-- En JSON/TS: `camelCase` (`juegoId`, `horasJugadas`, `creadoEn`). El **repository** traduce entre los dos mundos.
+| Qué | Idioma | Ejemplo |
+|---|---|---|
+| Carpetas, archivos, ramas, commits | **Inglés** | `features/entries/`, `feat/database`, `feat(api): add entries CRUD` |
+| Tablas y columnas SQL | **Inglés**, `snake_case` | `games`, `entries`, `release_year`, `hours_played` |
+| Rutas, campos JSON, clases, variables, funciones | **Inglés** | `/api/entries`, `releaseYear`, `EntriesService`, `createEntry()` |
+| Esta documentación y nuestras explicaciones | **Español** | este archivo |
+
+- Archivos en `kebab-case` (`entries.controller.ts`, `create-entry.dto.ts`).
+- Clases y componentes React en `PascalCase` (`EntriesService`, `EntryCard.tsx`).
+- Variables y funciones en `camelCase` (`createEntry`, `hoursPlayed`).
+- Constantes en `UPPER_SNAKE_CASE` (`ENTRIES_REPOSITORY`, `STATUSES`).
+- SQL en `snake_case` (`game_id`, `hours_played`, `created_at`); JSON/TS en `camelCase` (`gameId`, `hoursPlayed`, `createdAt`). El **repository** traduce entre los dos mundos.
 
 ### Nombres
 
-| Cosa              | Convención                                                       | Ejemplo                                         |
-| ----------------- | ---------------------------------------------------------------- | ----------------------------------------------- |
-| Tablas            | sustantivo plural, `snake_case`                                  | `juegos`, `entradas`                            |
-| Rutas API         | plural, sin verbos, minúsculas                                   | `GET /api/entradas`, `POST /api/entradas`       |
-| Archivos Nest     | `<recurso>.<tipo>.ts`                                            | `entradas.controller.ts`, `entradas.service.ts` |
-| DTOs              | verbo + recurso: `Create...Dto`, `Update...Dto`, `Filtros...Dto` | `CreateEntradaDto`                              |
-| Componentes React | `PascalCase.tsx`                                                 | `EntradaCard.tsx`, `EstadoBadge.tsx`            |
-| Hooks             | `useAlgo.ts`                                                     | `useEntradas.ts`                                |
-| Imágenes Docker   | `game-library-api:<tag>`, `game-library-web:<tag>`               | `game-library-api:0.1.0`                        |
-| Recursos K8s      | minúsculas con guiones                                           | `api-deployment`, `db-service`                  |
+| Cosa | Convención | Ejemplo |
+|---|---|---|
+| Tablas | sustantivo plural, minúsculas | `games`, `entries` |
+| Rutas API | plural, sin verbos, minúsculas | `GET /api/entries`, `POST /api/entries` |
+| Archivos Nest | `<resource>.<type>.ts` | `entries.controller.ts`, `entries.service.ts` |
+| DTOs | verbo + recurso: `Create...Dto`, `Update...Dto`, `List...QueryDto` | `CreateEntryDto` |
+| Componentes React | `PascalCase.tsx` | `EntryCard.tsx`, `StatusBadge.tsx` |
+| Hooks | `useAlgo.ts` | `useEntries.ts` |
+| Imágenes Docker | `game-library-api:<tag>`, `game-library-web:<tag>` | `game-library-api:0.1.0` |
+| Recursos K8s | minúsculas con guiones | `api-deployment`, `db-service` |
+| Ramas | `tipo/nombre-corto` en inglés | `feat/database`, `fix/entries-filter` |
 
 ### Estilo de código
 
@@ -121,20 +130,20 @@ Regla: el código lee variables; nunca valores fijos. Lo que varía entre local,
 
 ### Backend (`apps/api`)
 
-| Variable                                              | Ejemplo local                                                        | Ejemplo Compose / K8s                                         | Notas                                                                                                 |
-| ----------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `PORT`                                                | `3000`                                                               | `3000`                                                        | Puerto donde escucha Nest.                                                                            |
-| `NODE_ENV`                                            | `development`                                                        | `production`                                                  |                                                                                                       |
-| `DATABASE_URL`                                        | `postgresql://game_library:game_library@localhost:5432/game_library` | `postgresql://game_library:game_library@db:5432/game_library` | **Lo único que cambia es el host.** En Compose/K8s es `db`, nunca `localhost`.                        |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | los usa el contenedor de Postgres al crearse                         | igual                                                         | Si cambiás la contraseña después de crear el volumen, el usuario de la base **no** se actualiza solo. |
+| Variable | Ejemplo local | Ejemplo Compose / K8s | Notas |
+|---|---|---|---|
+| `PORT` | `3000` | `3000` | Puerto donde escucha Nest. |
+| `NODE_ENV` | `development` | `production` | |
+| `DATABASE_URL` | `postgresql://game_library:game_library@localhost:5432/game_library` | `postgresql://game_library:game_library@db:5432/game_library` | **Lo único que cambia es el host.** En Compose/K8s es `db`, nunca `localhost`. |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | los usa el contenedor de Postgres al crearse | igual | Si cambiás la contraseña después de crear el volumen, el usuario de la base **no** se actualiza solo. |
 
 Opcional más adelante: `CORS_ORIGIN` (solo si el frontend y la API quedan en orígenes distintos).
 
 ### Frontend (`apps/web`)
 
-| Variable       | Valor por defecto | Notas                                                                                                                                               |
-| -------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_URL` | `/api`            | **Se incrusta en el build**, no se lee en tiempo de ejecución. Con el valor relativo `/api` funciona en todos los entornos sin recompilar distinto. |
+| Variable | Valor por defecto | Notas |
+|---|---|---|
+| `VITE_API_URL` | `/api` | **Se incrusta en el build**, no se lee en tiempo de ejecución. Con el valor relativo `/api` funciona en todos los entornos sin recompilar distinto. |
 
 ### Compose (raíz)
 
@@ -163,26 +172,29 @@ WEB_PORT=8080
 
 1. `git init` en la raíz del proyecto.
 2. Crear `.gitignore` en la raíz.
-3. Primer commit: documentación + esqueleto.
-4. A partir de ahí, un commit por hito terminado.
+3. Crear el primer commit (convención: en inglés).
+4. Crear el repo remoto vacío en GitHub y pushear `main` (`git push -u origin main`). A partir de ahí, `git push` y `git pull` funcionan solos.
+5. A partir de ahí, un commit por hito terminado.
 
 ### Repositorio local, identidad y remoto
 
-- El **repositorio local** es la carpeta `~/Dev/projects-mixtos/game-library/` (ahí corre `git init`). El commit se hace ahí; no hace falta GitHub para la Fase 0.
-- Antes del primer commit, configurá tu identidad si nunca la configuraste (si no, git falla con "Author identity unknown"):
+- El **repositorio local** es la carpeta `~/Dev/projects-mixtos/game-library/` (ahí vive `.git/`). El commit se hace ahí; GitHub es una copia remota.
+- Configurá tu identidad antes de commitear (si no, git la inventa con tu usuario y hostname):
 
 ```bash
 git config --global user.name "Tu Nombre"
-git config --global user.email "tu@email.com"
+git config --global user.email "tu-correo-de-github@ejemplo.com"
 ```
 
-- El **repositorio remoto** (GitHub/GitLab) es opcional al principio, pero recomendable como respaldo y portafolio. Si lo creás, que sea **vacío** (sin README, sin `.gitignore`, sin licencia) para no chocar con el repo local:
+- Si el correo del autor no coincide con un correo verificado de tu cuenta de GitHub, los commits aparecen como de un autor no vinculado. En repos públicos, GitHub permite usar el correo `noreply` para no exponer el tuyo.
+- El **repositorio remoto** ya está creado y vinculado como `origin`:
 
 ```bash
-git remote add origin git@github.com:<usuario>/game-library.git
+git remote -v        # origin https://github.com/McR14S/game-library.git
 git push -u origin main
 ```
 
+- Los commits ya subidos no se enmiendan sin force push. Si necesitás corregir el autor de un commit reciente y todavía no lo subiste: `git commit --amend --reset-author --no-edit`.
 - Antes de subir cualquier cosa, `git status` no debe mostrar `.env`, `node_modules/`, `dist/` ni `.DS_Store`. Los secretos de verdad nunca se commitean (esta documentación y `.env.example` sí pueden ir).
 
 ### `.gitignore` mínimo
@@ -193,6 +205,7 @@ node_modules/
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # Entornos y secretos
 .env
@@ -214,15 +227,67 @@ npm-debug.log*
 
 > `infra/k8s/db-secret.example.yaml` es un ejemplo sin valores reales; los secretos de verdad se crean con `kubectl create secret` y no se commitean.
 
+### Ramas y flujo de trabajo
+
+- **`main` siempre funciona.** Nada a medio hacer va directo a `main`.
+- Una rama **corta** por fase o por feature. Al terminar, se fusiona a `main` y se borra.
+
+| Fase | Rama sugerida |
+|---|---|
+| Fase 0 (setup inicial) | directo en `main` |
+| Fase 1 — base de datos | `feat/database` |
+| Fase 2 — API | `feat/api` |
+| Fase 3 — frontend | `feat/frontend` |
+| Fase 4 — Docker | `feat/docker` |
+| Fase 5 — Kubernetes | `feat/kubernetes` |
+| Fase 6 — mejoras | `feat/<mejora>` (ej. `feat/auth`) |
+
+- Prefijos de rama: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/`. Todo en inglés, minúsculas y con guiones.
+- No usamos git-flow (`develop`, `release`, `hotfix`): para un proyecto personal es demasiada ceremonia.
+
+Flujo típico de una fase:
+
+```bash
+# 1. partir de main actualizada
+git switch main
+git pull
+
+# 2. crear la rama de la fase
+git switch -c feat/database
+
+# 3. trabajar y commitear ahí (varios commits chicos)
+git add .
+git commit -m "feat(database): add schema, migrations and seed"
+
+# 4. (opcional) subir la rama como respaldo; GitHub ofrece abrir un Pull Request
+git push -u origin feat/database
+
+# 5. al cumplir la definición de terminado, fusionar a main
+git switch main
+git pull
+git merge --no-ff feat/database -m "merge: phase 1 database"
+git push
+
+# 6. borrar la rama ya fusionada
+git branch -d feat/database
+git push origin --delete feat/database   # si la habías subido
+```
+
+- `--no-ff` conserva un commit de merge y deja registrado que hubo una rama.
+- Alternativa con Pull Request desde GitHub: creás el PR de `feat/database` → `main`, lo fusionás en la web y después en tu máquina hacés `git switch main && git pull && git branch -d feat/database`. Sirve para practicar un flujo real de equipo aunque trabajes solo.
+
 ### Commits
 
-- Formato sugerido: `tipo(alcance): resumen en imperativo`.
-  - `docs: agrega guía de modelo de datos`
-  - `feat(api): agrega CRUD de entradas`
-  - `fix(web): corrige filtro de estado en el listado`
-  - `chore(docker): agrega Dockerfile multi-etapa de la API`
+- Formato: `type(scope): imperative summary in English`, en minúsculas, sin punto final, ≤ 72 caracteres.
+- Tipos: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `perf`.
+- Ejemplos:
+  - `chore: add env example and root README`
+  - `feat(database): add schema, migrations and seed`
+  - `feat(api): add entries CRUD and health checks`
+  - `fix(web): fix status filter on list page`
+  - `chore(docker): add production images and full compose setup`
+  - `docs: update architecture notes`
 - Un commit = un cambio con sentido. Si el mensaje necesita "y", probablemente sean dos commits.
-- Ramas: para algo grande, `feat/entradas-crud`. Para el día a día, commitear directo a `main` está bien en un proyecto personal.
 
 ### README de la raíz (lo escribe el proyecto, no yo)
 
@@ -248,4 +313,4 @@ Antes de decir "listo":
 - [ ] Si cambió el esquema, hay migración nueva y se probó desde una base vacía.
 - [ ] No hay secretos ni `node_modules` en `git status`.
 - [ ] Si cambió una decisión de diseño, se anota en `documentation/` (decime y lo actualizo).
-- [ ] Commit hecho.
+- [ ] Commit hecho (en la rama de la fase, no directo en `main`).

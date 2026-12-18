@@ -10,9 +10,10 @@ Es un proyecto fullstack para **aprender construyéndolo**:
 | Backend | NestJS + TypeScript |
 | Base de datos | PostgreSQL (SQL directo con `pg`, sin ORM) |
 | Empaquetado | Docker + Docker Compose |
-| Despliegue local | Kubernetes |
+| Despliegue local | Kubernetes (Docker Desktop) |
 
-> Nombre de trabajo del repo: `game-library`. Toda la documentación está en español.
+> Nombre del repo: `game-library`. **Todo el código va en inglés** (carpetas, archivos, tablas, rutas, JSON, ramas, commits); esta documentación y las explicaciones van en **español**.
+> Repo local: `~/Dev/projects-mixtos/game-library/` · Remoto: `https://github.com/McR14S/game-library.git`
 > Última actualización: 2026-12-18.
 
 ---
@@ -38,13 +39,17 @@ Con eso actualizo la documentación, marco el progreso y te doy la siguiente pis
 
 1. [`00-vision-y-alcance.md`](./00-vision-y-alcance.md) — qué construimos y qué dejamos fuera.
 2. [`01-arquitectura.md`](./01-arquitectura.md) — cómo se conectan las piezas.
-3. [`02-estructura-del-repositorio.md`](./02-estructura-del-repositorio.md) — carpetas, convenciones, git y variables de entorno.
+3. [`02-estructura-del-repositorio.md`](./02-estructura-del-repositorio.md) — carpetas, convenciones, git, ramas y variables de entorno.
 4. [`09-preguntas-abiertas.md`](./09-preguntas-abiertas.md) — decisiones tomadas y su porqué.
 5. [`08-fases-practicas.md`](./08-fases-practicas.md) — el plan de trabajo, fase por fase.
 
 Las guías técnicas (`03` a `07`) se leen **cuando llegás a su fase**, no todas de una.
 
-**Ubicación del repo:** `~/Dev/projects-mixtos/game-library/` (esta carpeta `documentation/` vive adentro).
+### Convenciones de git (resumen)
+
+- `main` siempre funcional; cada fase va en su rama corta: `feat/database`, `feat/api`, `feat/frontend`, `feat/docker`, `feat/kubernetes`. Al terminar, merge a `main` y se borra.
+- Commits en inglés con Conventional Commits: `feat(database): add schema, migrations and seed`.
+- Detalle y comandos en [`02-estructura-del-repositorio.md`](./02-estructura-del-repositorio.md#ramas-y-flujo-de-trabajo).
 
 ---
 
@@ -54,13 +59,13 @@ Las guías técnicas (`03` a `07`) se leen **cuando llegás a su fase**, no toda
 |---|---|---|
 | `00-vision-y-alcance.md` | Problema, historias de usuario, reglas de negocio, alcance del MVP y glosario. | Antes de empezar. |
 | `01-arquitectura.md` | Diagrama general, responsabilidad de cada pieza, flujo de una petición y entornos. | Antes de empezar. |
-| `02-estructura-del-repositorio.md` | Árbol de carpetas, convenciones, git, variables de entorno. | Fase 0. |
-| `03-modelo-de-datos.md` | Tablas, relaciones, restricciones, migraciones y seeds. | Fase 1. |
-| `04-backend-nestjs.md` | Módulos, capas, contrato de la API, validación, errores y pruebas. | Fase 2. |
+| `02-estructura-del-repositorio.md` | Árbol de carpetas, convenciones, git, ramas, commits y variables de entorno. | Fase 0. |
+| `03-modelo-de-datos.md` | Tablas `games` y `entries`, relaciones, restricciones, migraciones y seeds. | Fase 1. |
+| `04-backend-nestjs.md` | Módulos, capas, contrato de `/api/entries`, validación, errores y pruebas. | Fase 2. |
 | `05-frontend-react.md` | Estructura de la SPA, rutas, capa de API, estados de UI y formularios. | Fase 3. |
 | `06-docker.md` | Imágenes, Compose, Dockerfiles multi-etapa, nginx y diagnóstico. | Fase 4. |
 | `07-kubernetes.md` | Objetos de Kubernetes, manifiestos, probes, Ingress y diagnóstico. | Fase 5. |
-| `08-fases-practicas.md` | Plan de trabajo con retos, definición de terminado y autoevaluación. | Siempre. |
+| `08-fases-practicas.md` | Plan de trabajo con retos, rama sugerida, definición de terminado y autoevaluación. | Siempre. |
 | `09-preguntas-abiertas.md` | Decisiones tomadas, alternativas descartadas y su porqué. | Antes de la Fase 0. |
 
 ---
@@ -69,9 +74,9 @@ Las guías técnicas (`03` a `07`) se leen **cuando llegás a su fase**, no toda
 
 Se marca acá a medida que cerramos cada fase.
 
-- [ ] **Fase 0** — Decisiones, repo, git y esqueleto de carpetas
+- [ ] **Fase 0** — Decisiones, repo, git y esqueleto de carpetas *(casi: faltan `.env.example`, `README.md` de la raíz e `infra/k8s/.gitkeep`)*
 - [ ] **Fase 1** — PostgreSQL en Docker, migraciones y seed
-- [ ] **Fase 2** — API NestJS con CRUD de entradas y health checks
+- [ ] **Fase 2** — API NestJS con CRUD de `/api/entries` y health checks
 - [ ] **Fase 3** — Frontend React usable (listar, filtrar, crear, editar, borrar)
 - [ ] **Fase 4** — Docker: imágenes de producción y Compose completo
 - [ ] **Fase 5** — Kubernetes local: base, API, web, migración e Ingress

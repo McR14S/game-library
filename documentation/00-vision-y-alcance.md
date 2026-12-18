@@ -1,5 +1,7 @@
 # 00 — Visión y alcance
 
+> **Idioma:** todo el código (tablas, columnas, rutas, JSON, archivos, clases, ramas y commits) va en **inglés**. Esta documentación y las explicaciones van en **español**. Cuando aparece algo como `entries`, `score` o `/api/entries`, es el nombre real que vas a usar en el código.
+
 ## En una frase
 
 > Una biblioteca personal para anotar qué juegos jugué, en qué estado estoy y cuánto los disfruté.
@@ -22,17 +24,17 @@ La aplicación resuelve solo eso. Es una agenda de juegos, no una tienda ni una 
 ## Para quién
 
 - **MVP:** una sola persona (vos). Una sola biblioteca, sin login.
-- **Más adelante (Fase 6):** multiusuario con autenticación. El modelo de datos ya se piensa para que agregar `usuarios` no duela.
+- **Más adelante (Fase 6):** multiusuario con autenticación. El modelo de datos ya se piensa para que agregar `users` no duela.
 
 ---
 
 ## Cómo se ve (tres pantallas)
 
-| Pantalla | Ruta | Qué hace |
-|---|---|---|
-| **Listado** | `/` | Muestra la biblioteca en tarjetas o filas. Tiene buscador por título y filtro por estado. Botón "Agregar juego". |
-| **Detalle** | `/entradas/:id` | Muestra todos los datos de una entrada. Botones "Editar" y "Eliminar". |
-| **Formulario** | `/entradas/nueva` y `/entradas/:id/editar` | Crea o edita una entrada. Valida en el cliente y muestra los errores que devuelva la API. |
+| Pantalla | Ruta | Componente | Qué hace |
+|---|---|---|---|
+| **Listado** | `/` | `EntriesListPage` | Muestra la biblioteca en tarjetas o filas. Buscador por título y filtro por estado. Botón "Agregar juego". |
+| **Detalle** | `/entries/:id` | `EntryDetailPage` | Muestra todos los datos de una entrada. Botones "Editar" y "Eliminar". |
+| **Formulario** | `/entries/new` y `/entries/:id/edit` | `EntryFormPage` | Crea o edita una entrada. Valida en el cliente y muestra los errores que devuelva la API. |
 
 ---
 
@@ -55,14 +57,16 @@ La aplicación resuelve solo eso. Es una agenda de juegos, no una tienda ni una 
 
 Las reglas viven en dos lugares: **la base de datos** (restricciones que nunca se pueden violar) y **el servicio de NestJS** (reglas que dependen del contexto). Los DTOs validan la forma de entrada.
 
+En SQL los nombres van en `snake_case` (`release_year`, `hours_played`, `start_date`); en la API y en TypeScript van en `camelCase` (`releaseYear`, `hoursPlayed`, `startDate`). El **repository** traduce entre los dos.
+
 | Regla | Dónde se hace cumplir |
 |---|---|
-| Un juego del catálogo aparece **una sola vez** en la biblioteca (por ahora, una sola biblioteca). | `UNIQUE` en `entradas.juego_id` |
-| Estados válidos: `pendiente`, `jugando`, `completado`, `abandonado`. | `CHECK` en la base + DTO (`@IsIn`) |
-| `puntaje` es opcional y, si existe, es entero de 1 a 10. | `CHECK` + DTO (`@IsInt`, `@Min`, `@Max`) |
-| `puntaje` solo tiene sentido si el juego ya se jugó (estado `completado` o `abandonado`). | Servicio (regla de negocio) |
-| `horas_jugadas` es opcional y no puede ser negativa. | `CHECK` + DTO |
-| `fecha_fin` no puede ser anterior a `fecha_inicio`. | `CHECK` a nivel de tabla + DTO/servicio |
+| Un juego del catálogo aparece **una sola vez** en la biblioteca (por ahora, una sola biblioteca). | `UNIQUE` en `entries.game_id` |
+| Estados válidos: `pending`, `playing`, `completed`, `dropped` (pendiente, jugando, completado, abandonado). | `CHECK` en la base + DTO (`@IsIn`) |
+| `score` es opcional y, si existe, es entero de 1 a 10. | `CHECK` + DTO (`@IsInt`, `@Min`, `@Max`) |
+| `score` solo tiene sentido si el juego ya se jugó (`status` = `completed` o `dropped`). | Servicio (regla de negocio) |
+| `hours_played` es opcional y no puede ser negativo. | `CHECK` + DTO |
+| `end_date` no puede ser anterior a `start_date`. | `CHECK` a nivel de tabla + DTO/servicio |
 | No se puede crear una entrada para un juego que ya está en la biblioteca. | Servicio + `UNIQUE` (código `23505` → HTTP 409) |
 | Título obligatorio, no vacío, máximo razonable (por ejemplo 200 caracteres). | `NOT NULL` + DTO |
 
@@ -103,13 +107,14 @@ Cuando se cumplen **todas** estas condiciones:
 
 ## Glosario
 
-| Término | Significado en este proyecto |
-|---|---|
-| **Juego** | El dato objetivo: título, año de lanzamiento, género. Vive en la tabla `juegos`. |
-| **Entrada** | Mi relación con un juego: estado, puntaje, horas, fechas, notas. Vive en la tabla `entradas`. Es "una fila de mi biblioteca". |
-| **Biblioteca** | El conjunto de todas las entradas. No es una tabla: es lo que se ve en el listado. |
-| **Catálogo** | El conjunto de todos los juegos registrados. |
-| **Estado** | Uno de `pendiente`, `jugando`, `completado`, `abandonado`. |
-| **Seed** | Datos de ejemplo que se cargan en una base vacía para poder probar. |
-| **Migración** | Un cambio versionado del esquema de la base (crear tablas, agregar columnas, etc.). |
-| **MVP** | La versión mínima que sirve de verdad, sin las comodidades de Fase 6. |
+| En español | En el código | Significado |
+|---|---|---|
+| **Juego** | `game` (tabla `games`) | El dato objetivo: `title`, `release_year`, `genre`. |
+| **Entrada** | `entry` (tabla `entries`) | Mi relación con un juego: `status`, `score`, `hours_played`, `start_date`, `end_date`, `notes`. Es "una fila de mi biblioteca". |
+| **Biblioteca** | library | El conjunto de todas las `entries`. No es una tabla: es lo que se ve en el listado. |
+| **Catálogo** | catalog | El conjunto de todos los `games`. |
+| **Estado** | `status` | Uno de `pending`, `playing`, `completed`, `dropped`. |
+| **Puntaje** | `score` | Entero de 1 a 10 o `NULL`. |
+| **Seed** | seed | Datos de ejemplo que se cargan en una base vacía para poder probar. |
+| **Migración** | migration | Un cambio versionado del esquema de la base (crear tablas, agregar columnas, etc.). |
+| **MVP** | MVP | La versión mínima que sirve de verdad, sin las comodidades de Fase 6. |

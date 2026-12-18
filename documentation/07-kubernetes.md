@@ -488,10 +488,10 @@ kubectl explain deployment.spec.template.spec.containers.readinessProbe
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| `curl http://localhost/api/entradas` da 404 (texto de nginx) | Ingress no está aplicado o la ruta no coincide. | `kubectl -n game-library describe ingress game-library`; ver `kubectl get ingressclass`; logs del controlador. |
+| `curl http://localhost/api/entries` da 404 (texto de nginx) | Ingress no está aplicado o la ruta no coincide. | `kubectl -n game-library describe ingress game-library`; ver `kubectl get ingressclass`; logs del controlador. |
 | 502 Bad Gateway desde el Ingress | El Service no tiene endpoints (selector que no coincide) o el pod no está Ready. | `kubectl -n game-library get endpoints`; comparar labels; `describe pod`. |
 | La API crashea con `ECONNREFUSED` | `DATABASE_URL` con host `localhost` en el Secret, o la base no está lista. | El host debe ser `db`. Verificar `rollout status deployment/db`. |
-| La API crashea con `relation "entradas" does not exist` | No se corrió el Job de migración o falló. | `kubectl logs job/migrate`; borrar y re-aplicar el Job. |
+| La API crashea con `relation "entries" does not exist` | No se corrió el Job de migración o falló. | `kubectl logs job/migrate`; borrar y re-aplicar el Job. |
 | `CreateContainerConfigError` en `api` | Falta el Secret `db-credentials` o el ConfigMap `api-config`. | `kubectl -n game-library get secret,configmap`. |
 | El PVC queda `Pending` | El clúster no tiene una StorageClass por defecto. | `kubectl get storageclass`; revisar la configuración del clúster (Docker Desktop/kind la traen). |
 | Cambié el código y no pasa nada | No se reconstruyó la imagen o se reutilizó el mismo tag. | Reconstruir con tag nuevo + `kind load` si aplica + `kubectl apply`; o `rollout restart`. |

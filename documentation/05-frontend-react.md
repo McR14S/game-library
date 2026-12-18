@@ -1,6 +1,6 @@
 # 05 — Frontend con React
 
-Se lee al empezar la **Fase 3**. La API de la Fase 2 ya funciona contra PostgreSQL local.
+Se lee al empezar la **Fase 3**. La API de la Fase 2 ya funciona contra PostgreSQL local. Todo el código (carpetas, archivos, componentes, rutas, tipos y campos) va en inglés.
 
 ---
 
@@ -13,8 +13,8 @@ Se lee al empezar la **Fase 3**. La API de la Fase 2 ya funciona contra PostgreS
 ## Stack y creación
 
 - **Vite + React + TypeScript**: `npm create vite@latest web -- --template react-ts` (dentro de `apps/`).
-- **React Router** (`react-router-dom`) para las tres pantallas.
-- **Sin librería de estado global** (Redux/Zustand) en el MVP: el estado vive en cada página y en la URL. 
+- **React Router** (`react-router-dom`) para las pantallas.
+- **Sin librería de estado global** (Redux/Zustand) en el MVP: el estado vive en cada página y en la URL.
 - **Sin librería de datos (TanStack Query) en el MVP**: primero un wrapper de `fetch` y hooks propios; entender qué resuelve hace que después valga la pena. (Se puede incorporar después sin reescribir todo; está como decisión abierta.)
 
 > Para crear el proyecto: `npm create vite@latest web -- --template react-ts` desde `apps/`. Recién después de que funcione con `npm run dev` se agrega React Router.
@@ -25,30 +25,32 @@ Se lee al empezar la **Fase 3**. La API de la Fase 2 ya funciona contra PostgreS
 
 ```text
 src/
-├── main.tsx                        # monta <App/> (y el BrowserRouter)
-├── App.tsx                         # layout general: header + <Outlet/> o rutas
-├── router.tsx                      # definición de rutas
+├── main.tsx                        # mounts <App/> (and BrowserRouter)
+├── App.tsx                         # general layout: header + routes
+├── router.tsx                      # route definitions
 ├── lib/
-│   └── api.ts                      # request<T>(): fetch + baseUrl + manejo de errores
+│   └── api.ts                      # request<T>(): fetch + baseUrl + error handling
 ├── components/
-│   └── ui/                         # Boton, Badge, Cargando, MensajeError, ConfirmarBorrado
+│   └── ui/                         # Button, Badge, Spinner, ErrorMessage, ConfirmDelete
+├── pages/
+│   └── NotFoundPage.tsx
 └── features/
-    └── entradas/
-        ├── types.ts                # Estado, Entrada, EntradaResumen, CrearEntradaInput, ...
-        ├── api.ts                  # listarEntradas(), obtenerEntrada(), crearEntrada(), ...
+    └── entries/
+        ├── types.ts                # Status, Entry, Game, CreateEntryInput, ...
+        ├── api.ts                  # listEntries(), getEntry(), createEntry(), ...
         ├── components/
-        │   ├── EntradaCard.tsx
-        │   ├── EstadoBadge.tsx
-        │   └── FiltrosEntradas.tsx
+        │   ├── EntryCard.tsx
+        │   ├── StatusBadge.tsx
+        │   └── EntriesFilters.tsx
         ├── hooks/
-        │   └── useEntradas.ts      # loading / error / data + recargar
+        │   └── useEntries.ts       # loading / error / data + reload
         └── pages/
-            ├── ListadoPage.tsx
-            ├── DetallePage.tsx
-            └── FormularioPage.tsx
+            ├── EntriesListPage.tsx
+            ├── EntryDetailPage.tsx
+            └── EntryFormPage.tsx
 ```
 
-Regla práctica: **por feature, no por tipo de archivo**. Todo lo de entradas vive junto en `features/entradas`; lo reutilizable genérico vive en `components/ui`.
+Regla práctica: **por feature, no por tipo de archivo**. Todo lo de `entries` vive junto en `features/entries`; lo reutilizable genérico vive en `components/ui`.
 
 ---
 
@@ -56,60 +58,60 @@ Regla práctica: **por feature, no por tipo de archivo**. Todo lo de entradas vi
 
 | Ruta | Página | Descripción |
 |---|---|---|
-| `/` | `ListadoPage` | Listado + filtros + botón "Agregar juego". |
-| `/entradas/nueva` | `FormularioPage` | Formulario en modo creación. |
-| `/entradas/:id` | `DetallePage` | Detalle, botón editar y eliminar. |
-| `/entradas/:id/editar` | `FormularioPage` | El mismo formulario en modo edición (carga los datos actuales). |
-| `*` | `NoEncontradaPage` | 404 simple con link al inicio. |
+| `/` | `EntriesListPage` | Listado + filtros + botón "Add game". |
+| `/entries/new` | `EntryFormPage` | Formulario en modo creación. |
+| `/entries/:id` | `EntryDetailPage` | Detalle, botón editar y eliminar. |
+| `/entries/:id/edit` | `EntryFormPage` | El mismo formulario en modo edición (carga los datos actuales). |
+| `*` | `NotFoundPage` | 404 simple con link al inicio. |
 
-Los filtros del listado van en la **URL** (`/?estado=jugando&q=zelda`) con `useSearchParams`. Ventaja: recargar la página o compartir el link conserva el filtro, y el botón "atrás" funciona.
+Los filtros del listado van en la **URL** (`/?status=playing&q=zelda`) con `useSearchParams`. Ventaja: recargar la página o compartir el link conserva el filtro, y el botón "atrás" funciona.
 
 ---
 
 ## Tipos TypeScript (espejo del contrato de la API)
 
 ```ts
-export const ESTADOS = ['pendiente', 'jugando', 'completado', 'abandonado'] as const;
-export type Estado = (typeof ESTADOS)[number];
+export const STATUSES = ['pending', 'playing', 'completed', 'dropped'] as const;
+export type Status = (typeof STATUSES)[number];
 
-export interface Juego {
+export interface Game {
   id: number;
-  titulo: string;
-  anioLanzamiento: number | null;
-  genero: string | null;
+  title: string;
+  releaseYear: number | null;
+  genre: string | null;
 }
 
-export interface Entrada {
+export interface Entry {
   id: number;
-  juego: Juego;
-  plataforma: string | null;
-  estado: Estado;
-  puntaje: number | null;
-  horasJugadas: number | null;
-  fechaInicio: string | null;   // "YYYY-MM-DD"
-  fechaFin: string | null;
-  notas: string | null;
-  creadoEn: string;
-  actualizadoEn: string;
+  game: Game;
+  platform: string | null;
+  status: Status;
+  score: number | null;
+  hoursPlayed: number | null;
+  startDate: string | null;   // "YYYY-MM-DD"
+  endDate: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface CrearEntradaInput {
-  titulo: string;
-  anioLanzamiento?: number | null;
-  genero?: string | null;
-  plataforma?: string | null;
-  estado?: Estado;
-  puntaje?: number | null;
-  horasJugadas?: number | null;
-  fechaInicio?: string | null;
-  fechaFin?: string | null;
-  notas?: string | null;
+export interface CreateEntryInput {
+  title: string;
+  releaseYear?: number | null;
+  genre?: string | null;
+  platform?: string | null;
+  status?: Status;
+  score?: number | null;
+  hoursPlayed?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  notes?: string | null;
 }
 
-export type ActualizarEntradaInput = Partial<CrearEntradaInput>;
+export type UpdateEntryInput = Partial<CreateEntryInput>;
 ```
 
-> Los campos opcionales aceptan `null` porque el usuario puede **borrar** un puntaje o una fecha en una edición. Definí en el `PATCH` de la API cómo se distingue "no mandé el campo" de "lo mando en null".
+> Los campos opcionales aceptan `null` porque el usuario puede **borrar** un `score` o una fecha en una edición. Definí en el `PATCH` de la API cómo se distingue "no mandé el campo" de "lo mando en null".
 
 ---
 
@@ -122,19 +124,19 @@ export type ActualizarEntradaInput = Partial<CrearEntradaInput>;
   - agrega `Content-Type: application/json` si hay body,
   - hace `fetch(BASE + path, ...)`,
   - si `res.status === 204` devuelve `undefined`,
-  - si `!res.ok` intenta leer el JSON de error de Nest (`message` puede ser string o array) y lanza un `ApiError` con `status` y `mensaje`,
+  - si `!res.ok` intenta leer el JSON de error de Nest (`message` puede ser string o array) y lanza un `ApiError` con `status` y `message`,
   - si todo va bien, devuelve el JSON tipado.
-- Un error de red (servidor apagado) también se captura y se convierte en un `ApiError` con mensaje "No se pudo conectar con el servidor".
+- Un error de red (servidor apagado) también se captura y se convierte en un `ApiError` con mensaje "Could not connect to the server".
 
-`features/entradas/api.ts` usa `request` y expone funciones con nombre de dominio:
+`features/entries/api.ts` usa `request` y expone funciones con nombre de dominio:
 
 | Función | Llama a |
 |---|---|
-| `listarEntradas(filtros: { estado?: Estado; q?: string })` | `GET /entradas?...` (armar `URLSearchParams` solo con los filtros presentes) |
-| `obtenerEntrada(id)` | `GET /entradas/:id` |
-| `crearEntrada(input)` | `POST /entradas` |
-| `actualizarEntrada(id, input)` | `PATCH /entradas/:id` |
-| `eliminarEntrada(id)` | `DELETE /entradas/:id` |
+| `listEntries(filters: { status?: Status; q?: string })` | `GET /entries?...` (armar `URLSearchParams` solo con los filtros presentes) |
+| `getEntry(id)` | `GET /entries/:id` |
+| `createEntry(input)` | `POST /entries` |
+| `updateEntry(id, input)` | `PATCH /entries/:id` |
+| `deleteEntry(id)` | `DELETE /entries/:id` |
 
 ---
 
@@ -144,58 +146,58 @@ Toda pantalla que pide datos tiene **cuatro estados** y hay que diseñarlos todo
 
 | Estado | Qué muestra |
 |---|---|
-| Cargando | Un indicador (`Cargando…` o skeleton). No un listado vacío. |
-| Error | El mensaje de la API o de red, con botón "Reintentar". |
-| Vacío | "Todavía no registraste juegos" + botón para agregar el primero. Si hay filtro activo: "No hay juegos con ese filtro" + botón para limpiarlos. |
+| Cargando | Un indicador (`Loading…` o skeleton). No un listado vacío. |
+| Error | El mensaje de la API o de red, con botón "Retry". |
+| Vacío | "You haven't added any games yet" + botón para agregar el primero. Si hay filtro activo: "No games match those filters" + botón para limpiarlos. |
 | Con datos | El contenido. |
 
 En formularios:
 
-- El botón de guardar se deshabilita mientras se envía (`enviando`), para evitar dobles altas.
+- El botón de guardar se deshabilita mientras se envía (`saving`), para evitar dobles altas.
 - Errores de validación del cliente **y** de la API: mostrar los `message` que devuelve el 400 (pueden ser varios), y si es 409 mostrar el mensaje de conflicto.
-- No usar `alert()` para errores. Un `alert` o `confirm` solo para confirmar borrado si querés ir rápido; mejor un componente `ConfirmarBorrado` reutilizable.
+- No usar `alert()` para errores. Un `alert` o `confirm` solo para confirmar borrado si querés ir rápido; mejor un componente `ConfirmDelete` reutilizable.
 
-Hook propio para el listado (`useEntradas(filtros)`): mantiene `{ datos, cargando, error }`, vuelve a pedir cuando cambian los filtros y expone `recargar()`. Cuidado con las carreras: si cambian los filtros rápido, ignorar respuestas viejas (por ejemplo con un `AbortController` o un contador de petición en el `useEffect`). Es un buen ejercicio de `useEffect` y limpieza.
+Hook propio para el listado (`useEntries(filters)`): mantiene `{ data, loading, error }`, vuelve a pedir cuando cambian los filtros y expone `reload()`. Cuidado con las carreras: si cambian los filtros rápido, ignorar respuestas viejas (por ejemplo con un `AbortController` o un contador de petición en el `useEffect`). Es un buen ejercicio de `useEffect` y limpieza.
 
-> **¿Cuándo conviene TanStack Query?** Cuando te cansás de escribir a mano caché, invalidación después de mutar y reintentos. Si ya tenés el CRUD funcionando y querés dar el salto, se cambia `useEntradas` por `useQuery` y las mutaciones por `useMutation` + `invalidateQueries`, sin tocar las pantallas. Decisión abierta en `09`.
+> **¿Cuándo conviene TanStack Query?** Cuando te cansás de escribir a mano caché, invalidación después de mutar y reintentos. Si ya tenés el CRUD funcionando y querés dar el salto, se cambia `useEntries` por `useQuery` y las mutaciones por `useMutation` + `invalidateQueries`, sin tocar las pantallas. Decisión abierta en `09`.
 
 ---
 
 ## Pantallas en detalle
 
-### Listado (`/`)
+### Listado (`/` — `EntriesListPage`)
 
-- Header con título "Mi biblioteca" y botón **Agregar juego**.
-- Filtros: selector de estado (Todos / pendiente / jugando / completado / abandonado) y campo de búsqueda por título. Sincronizados con la URL.
-- Lista de `EntradaCard`: título, año, género, plataforma, `EstadoBadge` con color, puntaje si existe, horas si existen. Toda la tarjeta (o el título) es un link al detalle.
-- Contador simple: "12 juegos".
+- Header con título "My library" y botón **Add game**.
+- Filtros (`EntriesFilters`): selector de estado (All / Pending / Playing / Completed / Dropped) y campo de búsqueda por título. Sincronizados con la URL.
+- Lista de `EntryCard`: título, año, género, plataforma, `StatusBadge` con color, puntaje si existe, horas si existen. Toda la tarjeta (o el título) es un link al detalle.
+- Contador simple: "12 games".
 - Estados vacío/cargando/error cubiertos.
 
-### Detalle (`/entradas/:id`)
+### Detalle (`/entries/:id` — `EntryDetailPage`)
 
 - Todos los campos con etiquetas legibles; guiones `—` para los vacíos.
-- Botón **Editar** (link a `/entradas/:id/editar`) y **Eliminar** (pide confirmación; al confirmar llama a la API y navega a `/`).
-- Si la API responde 404, mostrar "Esta entrada no existe" con link al listado.
+- Botón **Edit** (link a `/entries/:id/edit`) y **Delete** (pide confirmación; al confirmar llama a la API y navega a `/`).
+- Si la API responde 404, mostrar "This entry doesn't exist" con link al listado.
 - Si se entra directo por URL a un id inexistente, funciona igual (no depende del estado del listado).
 
-### Formulario (`/entradas/nueva` y `/entradas/:id/editar`)
+### Formulario (`/entries/new` y `/entries/:id/edit` — `EntryFormPage`)
 
 Campos y controles:
 
 | Campo | Control | Notas |
 |---|---|---|
-| `titulo` | `<input type="text">` requerido | Autofocus. |
-| `anioLanzamiento` | `<input type="number">` | Opcional; vacío se envía como `null`. |
-| `genero` | `<input type="text">` | Opcional, con `list` de sugerencias si querés. |
-| `plataforma` | `<select>` con opciones comunes + "Otra" o `<input>` | Para el MVP un `<input>` con sugerencias alcanza. |
-| `estado` | `<select>` con los 4 estados | Por defecto `pendiente`. |
-| `puntaje` | `<select>` vacío o 1..10, o `<input type="number" min=1 max=10>` | Deshabilitado o con ayuda si el estado es `pendiente`/`jugando`. |
-| `horasJugadas` | `<input type="number" step="0.5" min="0">` | Opcional. |
-| `fechaInicio`, `fechaFin` | `<input type="date">` | Opcionales; `fechaFin` con `min={fechaInicio}` si hay. |
-| `notas` | `<textarea>` | Opcional. |
+| `title` | `<input type="text">` requerido | Autofocus. |
+| `releaseYear` | `<input type="number">` | Opcional; vacío se envía como `null`. |
+| `genre` | `<input type="text">` | Opcional, con `list` de sugerencias si querés. |
+| `platform` | `<select>` con opciones comunes + "Other" o `<input>` | Para el MVP un `<input>` con sugerencias alcanza. |
+| `status` | `<select>` con los 4 estados | Por defecto `pending`. |
+| `score` | `<select>` vacío o 1..10, o `<input type="number" min=1 max=10>` | Deshabilitado o con ayuda si el estado es `pending`/`playing`. |
+| `hoursPlayed` | `<input type="number" step="0.5" min="0">` | Opcional. |
+| `startDate`, `endDate` | `<input type="date">` | Opcionales; `endDate` con `min={startDate}` si hay. |
+| `notes` | `<textarea>` | Opcional. |
 
 - Edición: al montar, pedir la entrada, llenar el formulario (mostrar estado de carga) y enviar solo lo que corresponde con `PATCH`. **No mandes strings vacíos**: convertí `""` a `null` para los opcionales (o no los mandes).
-- Al guardar con éxito: navegar al detalle (`/entradas/:id`) o al listado. Elegí uno y mantenelo.
+- Al guardar con éxito: navegar al detalle (`/entries/:id`) o al listado. Elegí uno y mantenelo.
 - Etiquetas accesibles: cada input con `<label htmlFor>` y `id`; errores asociados con `aria-describedby` o al menos visibles junto al campo; botones con `type="button"` cuando no son submit.
 
 ---
@@ -212,14 +214,14 @@ server: {
 }
 ```
 
-Así el navegador pide `http://localhost:5173/api/entradas`, Vite lo reenvía a `http://localhost:3000/api/entradas` y **no hay CORS** porque para el navegador todo es el mismo origen. En Compose lo hará nginx y en Kubernetes el Ingress; el código de la SPA no cambia (`VITE_API_URL` sigue siendo `/api`).
+Así el navegador pide `http://localhost:5173/api/entries`, Vite lo reenvía a `http://localhost:3000/api/entries` y **no hay CORS** porque para el navegador todo es el mismo origen. En Compose lo hará nginx y en Kubernetes el Ingress; el código de la SPA no cambia (`VITE_API_URL` sigue siendo `/api`).
 
 ---
 
 ## Estilos
 
-- Lo mínimo: CSS plano con variables (`--color-fondo`, `--color-texto`, etc.) o CSS Modules. No hace falta Tailwind ni librería de componentes para el MVP.
-- `EstadoBadge` con un color por estado (pendiente = gris, jugando = azul, completado = verde, abandonado = rojo/naranja).
+- Lo mínimo: CSS plano con variables (`--color-background`, `--color-text`, etc.) o CSS Modules. No hace falta Tailwind ni librería de componentes para el MVP.
+- `StatusBadge` con un color por estado (`pending` = gris, `playing` = azul, `completed` = verde, `dropped` = rojo/naranja).
 - Diseño responsive simple: una columna en móvil, grilla de 2–3 columnas en escritorio.
 - Foco visible en links y botones (no quitar `outline` sin reemplazo).
 
@@ -229,9 +231,9 @@ Así el navegador pide `http://localhost:5173/api/entradas`, Vite lo reenvía a 
 
 No son obligatorias para el MVP. Cuando quieras sumarlas (Fase 6): **Vitest + React Testing Library**, y elegí 2 o 3 tests que valgan la pena:
 
-- `EntradaCard` renderiza título y badge, y muestra guion cuando no hay puntaje.
-- El formulario muestra un mensaje de error de la API (simulando `crearEntrada` rechazada).
-- `ListadoPage` muestra el estado vacío cuando la API devuelve `[]`.
+- `EntryCard` renderiza título y badge, y muestra guion cuando no hay puntaje.
+- El formulario (`EntryFormPage`) muestra un mensaje de error de la API (simulando `createEntry` rechazada).
+- `EntriesListPage` muestra el estado vacío cuando la API devuelve `[]`.
 
 ---
 
@@ -242,7 +244,7 @@ No son obligatorias para el MVP. Cuando quieras sumarlas (Fase 6): **Vitest + Re
 - [ ] Alta, detalle, edición y borrado funcionan contra la API real.
 - [ ] Errores 400/404/409 de la API se muestran con mensaje; error de red también.
 - [ ] Estados cargando, vacío y error implementados en listado y detalle.
-- [ ] No hay `any` en los tipos de la API; los componentes no hacen `fetch` directo (todo pasa por `features/entradas/api.ts`).
+- [ ] No hay `any` en los tipos de la API; los componentes no hacen `fetch` directo (todo pasa por `features/entries/api.ts`).
 - [ ] `npm run build` compila sin errores de TypeScript.
 
 ## Autoevaluación (para explicar en voz alta)

@@ -24,7 +24,7 @@ Eso permite tener dos réplicas de la API, reiniciar contenedores o mover pods s
 |---|---|---|
 | **web** | Compila React a HTML, CSS y JS estáticos. En Docker, nginx los sirve y hace de proxy de `/api`. | No habla SQL. No valida reglas de negocio. |
 | **api** | Expone la API REST bajo `/api`. Valida entradas, aplica reglas de negocio, traduce errores de Postgres a códigos HTTP y ejecuta SQL parametrizado. | No sirve archivos estáticos ni HTML. |
-| **PostgreSQL** | Guarda los datos. Impone restricciones (`UNIQUE`, `CHECK`, `FOREIGN KEY`). | No contiene reglas de negocio complejas ni lógica de la app. |
+| **PostgreSQL** | Guarda los datos en `games` y `entries`. Impone restricciones (`UNIQUE`, `CHECK`, `FOREIGN KEY`). | No contiene reglas de negocio complejas ni lógica de la app. |
 | **nginx / Ingress** | Recibe el tráfico HTTP y lo reparte: `/` a la web, `/api` a la API. | No transforma datos. |
 | **Docker** | Empaqueta cada app en una imagen reproducible. Compose levanta el trío en tu máquina de forma parecida a producción. | No es un orquestador de varios servidores. |
 | **Kubernetes** | Declara el estado deseado: cuántas réplicas, qué variable de entorno, qué puerto, cómo saber si está sana. | No construye imágenes (eso lo hace Docker). |
@@ -46,9 +46,9 @@ sequenceDiagram
     U->>B: abre la app
     B->>P: GET /  (índice, JS y CSS)
     P-->>B: index.html + assets
-    B->>P: GET /api/entradas?estado=jugando
+    B->>P: GET /api/entries?status=playing
     Note over P: Compose: nginx hace proxy a api:3000<br/>Kubernetes: el Ingress manda /api al Service api
-    P->>A: GET /api/entradas?estado=jugando
+    P->>A: GET /api/entries?status=playing
     A->>A: Controller → Service (reglas) → Repository
     A->>D: SELECT ...  (consulta parametrizada con $1)
     D-->>A: filas
@@ -58,9 +58,9 @@ sequenceDiagram
 
 Paso a paso en la API:
 
-1. **Controller** (`EntradasController`): recibe la petición HTTP, extrae parámetros y delega. No sabe SQL.
-2. **Service** (`EntradasService`): aplica reglas de negocio (por ejemplo, puntaje solo si está terminado) y coordina.
-3. **Repository** (`EntradasRepository`): es el único que escribe SQL. Usa `pg.Pool` con consultas parametrizadas (`$1`, `$2`).
+1. **Controller** (`EntriesController`): recibe la petición HTTP, extrae parámetros y delega. No sabe SQL.
+2. **Service** (`EntriesService`): aplica reglas de negocio (por ejemplo, `score` solo si está terminado) y coordina.
+3. **Repository** (`EntriesRepository`): es el único que escribe SQL. Usa `pg.Pool` con consultas parametrizadas (`$1`, `$2`).
 4. **PostgreSQL**: ejecuta, devuelve filas o un error con código (`23505`, `23514`…).
 5. El repositorio traduce el error a una excepción de Nest (`ConflictException`, `BadRequestException`) y el controller responde con el código HTTP correcto.
 
@@ -104,11 +104,12 @@ flowchart LR
 | Decisión | Elegido | Alternativa | Por qué |
 |---|---|---|---|
 | Estructura del código | **Monorepo** (`apps/api`, `apps/web`, `infra`) | Dos repos | Cambios coordinados (DTO ↔ tipo de TS) en un solo commit. Más simple para aprender. |
+| Idioma del código | **Inglés para todo el código** (tablas, columnas, rutas, JSON, archivos, clases, ramas, commits) | Dominio en español | Es el estándar de la industria y evita el spanglish (`EntradasService` con `puntaje`). La documentación y las explicaciones siguen en español. |
 | Persistencia | **SQL directo con `pg`** | Prisma, TypeORM | Es lo que venís practicando y lo que más se entiende en entrevistas. Un ORM se agrega fácil después. |
 | Backend | **NestJS modular** | Express plano, microservicios | Módulos, inyección de dependencias y separación controller/service/repository. Un solo proceso alcanza. |
 | Frontend | **React SPA con Vite** | Next.js (SSR) | La app es una herramienta privada detrás de una pantalla; no necesita SEO ni SSR. Vite es más simple y directo. |
 | Comunicación | **REST/JSON** | GraphQL, gRPC | Suficiente para 6 endpoints. Menos herramientas nuevas que aprender a la vez. |
-| Autenticación | **Fuera del MVP** | JWT desde el día 1 | Primero lo esencial (CRUD completo + Docker + K8s). Agregar `usuarios` después es una buena práctica de migración. |
+| Autenticación | **Fuera del MVP** | JWT desde el día 1 | Primero lo esencial (CRUD completo + Docker + K8s). Agregar `users` después es una buena práctica de migración. |
 | Entrada al sistema | **Mismo origen**: nginx (Compose) o Ingress (K8s) | API y web en orígenes distintos | Sin CORS en producción: el navegador solo ve un dominio. |
 | Imágenes | **Multi-etapa** | Una etapa con todo | La imagen final lleva solo lo necesario: más chica, más segura, arranca más rápido. |
 | Base de datos en K8s | **PostgreSQL dentro del clúster (aprendizaje)** | Servicio gestionado (RDS, Cloud SQL) | Para aprender los objetos de K8s está bien. En producción real se usa una base gestionada. |

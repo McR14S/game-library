@@ -215,7 +215,7 @@ Tu `nginx.conf` reemplaza al `default.conf` de nginx y necesita un bloque `serve
 
 1. Escuchar en el puerto 80 (o 8080 si usás la imagen unprivileged; **ese** es el `EXPOSE` y el puerto del contenedor).
 2. Servir `root /usr/share/nginx/html;` con `index index.html;`.
-3. **Fallback de SPA**: para que `/entradas/3` o `/entradas/nueva` no den 404 al recargar, cualquier ruta que no sea un archivo tiene que devolver `/index.html`:
+3. **Fallback de SPA**: para que `/entries/3` o `/entries/new` no den 404 al recargar, cualquier ruta que no sea un archivo tiene que devolver `/index.html`:
    `try_files $uri $uri/ /index.html;`
 4. **Proxy de la API** para Compose:
    ```nginx
@@ -227,7 +227,7 @@ Tu `nginx.conf` reemplaza al `default.conf` de nginx y necesita un bloque `serve
      proxy_set_header X-Forwarded-Proto $scheme;
    }
    ```
-   **Cuidado con la barra final de `proxy_pass`:** `http://api:3000` (sin barra final) pasa la URI completa `/api/entradas`; `http://api:3000/` (con barra) la reemplazaría por `/entradas` y la API respondería 404. Usá **sin** barra porque tu API tiene el prefijo global `/api`.
+   **Cuidado con la barra final de `proxy_pass`:** `http://api:3000` (sin barra final) pasa la URI completa `/api/entries`; `http://api:3000/` (con barra) la reemplazaría por `/entries` y la API respondería 404. Usá **sin** barra porque tu API tiene el prefijo global `/api`.
 5. `api` se resuelve por DNS interno de Compose (`api` es el nombre del servicio). `nginx` resuelve el nombre al arrancar; si `api` todavía no existe, falla el arranque → por eso `depends_on` con `service_healthy`.
 
 > En Kubernetes, el Ingress se queda con `/api` **antes** de que la petición llegue a `web`. Por eso, el mismo `nginx.conf` que hace proxy en Compose no molesta en K8s: las peticiones `/api/...` nunca llegan a `web`. El fallback de SPA sigue siendo necesario en los dos lados.
@@ -254,7 +254,7 @@ Prueba de fuego de la Fase 4:
 docker compose down -v      # ¡BORRA datos! Solo en desarrollo
 docker compose up -d --build
 # esperar unos segundos
-curl -s http://localhost:8080/api/entradas   # o abrir http://localhost:8080 en el navegador
+curl -s http://localhost:8080/api/entries    # o abrir http://localhost:8080 en el navegador
 docker compose down -v
 docker compose up -d --build                  # tiene que volver a quedar usable desde cero
 ```
@@ -270,11 +270,11 @@ Si la app funciona **después de un `down -v`**, las migraciones y el arranque e
 | `port is already allocated` | Otro proceso usa ese puerto (a veces un Postgres local en 5432). | Cambiá `POSTGRES_PORT`/`WEB_PORT`/`API_PORT` en `.env` o frená el otro proceso. |
 | `ECONNREFUSED 127.0.0.1:5432` dentro de la API | `DATABASE_URL` con host `localhost`. | En Compose/K8s el host es `db`. |
 | `password authentication failed` | El volumen se creó con otra contraseña. | `docker compose down -v` (desarrollo) o crear el rol a mano con `psql`. |
-| `relation "entradas" does not exist` | `migrate` no corrió o falló. | `docker compose logs migrate`, `docker compose run --rm migrate`. |
+| `relation "entries" does not exist` | `migrate` no corrió o falló. | `docker compose logs migrate`, `docker compose run --rm migrate`. |
 | `api` se reinicia en bucle | Error de arranque (variable faltante, ruta de import, conexión). | `docker compose logs api`; probar correr el contenedor sin `-d`. |
 | La API no responde desde afuera del contenedor | Escucha en `127.0.0.1` en vez de `0.0.0.0`. | `app.listen(port, '0.0.0.0')`. |
-| Recargar `/entradas/3` da 404 en nginx | Falta el fallback de SPA. | `try_files $uri $uri/ /index.html;`. |
-| `/api/entradas` da 404 a través de nginx | `proxy_pass` con barra final o `location` mal escrito. | `proxy_pass http://api:3000;` sin barra. Ver `docker compose logs web api`. |
+| Recargar `/entries/3` da 404 en nginx | Falta el fallback de SPA. | `try_files $uri $uri/ /index.html;`. |
+| `/api/entries` da 404 a través de nginx | `proxy_pass` con barra final o `location` mal escrito. | `proxy_pass http://api:3000;` sin barra. Ver `docker compose logs web api`. |
 | Cambié código y no se refleja | La imagen no se reconstruyó. | `docker compose up -d --build <servicio>`. |
 | `exec format error` o imagen rarísima | Imagen construida para otra arquitectura (Apple Silicon vs amd64). | Construir en la misma arquitectura del clúster; para publicar multi-arq, `docker buildx` (Fase 6). |
 | `docker compose config` muestra variables vacías | Falta `.env` en la raíz o el nombre no coincide. | Copiar `.env.example` a `.env`. |
@@ -285,7 +285,7 @@ Si la app funciona **después de un `down -v`**, las migraciones y el arranque e
 
 - [ ] `docker compose up -d --build` levanta `db`, `migrate`, `api` y `web`; `migrate` termina en `Exited (0)`.
 - [ ] La app se usa completa en `http://localhost:8080` (o el `WEB_PORT` elegido).
-- [ ] `http://localhost:8080/api/entradas` responde a través de nginx.
+- [ ] `http://localhost:8080/api/entries` responde a través de nginx.
 - [ ] `docker compose down -v && docker compose up -d --build` deja la app usable desde cero (migraciones incluidas).
 - [ ] La imagen de la API no tiene devDependencies ni código TypeScript: `docker compose exec api ls` muestra `dist/` y no `src/`; corre como usuario `node`.
 - [ ] `docker images` muestra imágenes razonables (no 1 GB por app).
