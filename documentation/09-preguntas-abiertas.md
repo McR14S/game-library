@@ -13,6 +13,7 @@
 | 7 | **Datos en el frontend** | `fetch` + hooks propios en el MVP; TanStack Query en Fase 6 | TanStack Query desde el inicio |
 | 8 | **Tests del backend** | Unitarios del service desde la Fase 2; e2e mínimos opcionales | Todos los tests al final |
 | 9 | **Flujo de git** | `main` siempre funcional + ramas cortas por fase/feature (`feat/database`, `feat/api`, `feat/frontend`, `feat/docker`, `feat/kubernetes`) + commits en inglés con Conventional Commits | Trabajar siempre en `main`; git-flow con `develop`/`release`/`hotfix` |
+| 10 | **Librería de UI del frontend** | **Material UI (MUI)** + Emotion (`@mui/material @emotion/react @emotion/styled`) | CSS plano/CSS Modules, Bootstrap, Tailwind |
 
 La carpeta `documentation/` se movió al nuevo repo: `~/Dev/projects-mixtos/game-library/documentation/`. El workspace anterior (`~/Documents/Proyecto predeterminado/`) quedó como estaba, con `estudio-entrevista/` intacto.
 
@@ -73,7 +74,7 @@ Los proyectos viven en `~/Dev`, ordenados por lenguaje. Al ser un proyecto mixto
 
 - Monorepo con `apps/api`, `apps/web`, `infra/k8s` y `documentation`.
 - Todo el código en inglés; documentación y explicaciones en español.
-- REST/JSON, un solo backend NestJS, PostgreSQL 16, Vite + React + TypeScript.
+- REST/JSON, un solo backend NestJS, PostgreSQL 16, Vite + React + TypeScript + Material UI (MUI).
 - Docker Compose para desarrollo/validación local; Kubernetes de Docker Desktop para el despliegue local.
 - La base de datos dentro de Kubernetes es solo para aprender; en producción real se usa una gestionada.
 - Secretos fuera de git; `.env.example` y `db-secret.example.yaml` como plantillas.

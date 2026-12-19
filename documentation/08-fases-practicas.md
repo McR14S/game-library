@@ -130,7 +130,7 @@ Las 6 preguntas de [`04-backend-nestjs.md`](./04-backend-nestjs.md#autoevaluaci�
 
 **Meta:** una SPA usable que consume la API real y cubre todo el CRUD con buenos estados de UI.
 
-**Vas a aprender:** React Router, estado de servidor con hooks propios, `fetch` tipado, filtros en la URL, formularios controlados, validación y errores de API en la UI, proxy de Vite.
+**Vas a aprender:** React Router, Material UI (MUI), estado de servidor con hooks propios, `fetch` tipado, filtros en la URL, formularios controlados, validación y errores de API en la UI, proxy de Vite.
 
 **Guía:** [`05-frontend-react.md`](./05-frontend-react.md).
 
@@ -138,6 +138,7 @@ Las 6 preguntas de [`04-backend-nestjs.md`](./04-backend-nestjs.md#autoevaluaci�
 
 - [ ] `git switch -c feat/frontend` desde `main` actualizada.
 - [ ] Instalar `react-router-dom` y definir las rutas del doc 05 con un layout simple.
+- [ ] Instalar Material UI (`@mui/material @emotion/react @emotion/styled`) y configurar `ThemeProvider` + `CssBaseline`.
 - [ ] Configurar el proxy `/api` → `http://localhost:3000` en `vite.config.ts`.
 - [ ] `lib/api.ts`: `request<T>` con `ApiError` (status + message), manejo de 204 y de error de red.
 - [ ] `features/entries/types.ts` y `api.ts` con las 5 funciones (`listEntries`, `getEntry`, `createEntry`, `updateEntry`, `deleteEntry`).
@@ -145,7 +146,7 @@ Las 6 preguntas de [`04-backend-nestjs.md`](./04-backend-nestjs.md#autoevaluaci�
 - [ ] `EntriesListPage`: filtros sincronizados con la URL, tarjetas, contador, estados vacío/cargando/error.
 - [ ] `EntryDetailPage`: datos, 404 amigable, botón editar y eliminar con confirmación.
 - [ ] `EntryFormPage`: creación y edición con el mismo componente; validación básica en cliente; mostrar errores 400/409 de la API; deshabilitar mientras envía; navegar al guardar.
-- [ ] `StatusBadge` con colores por estado y estilos responsive mínimos.
+- [ ] `StatusBadge` con `Chip` de MUI y colores por estado; layout responsive con `Stack`/`Box`.
 - [ ] Probar a mano todos los flujos, incluidos: recargar `/entries/1`, ir atrás después de filtrar, título repetido (409), API apagada (error de red).
 - [ ] `npm run build` sin errores.
 - [ ] Commit: `feat(web): add game library with full CRUD`. Cerrar la fase con merge a `main` y push.
