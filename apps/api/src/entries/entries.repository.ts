@@ -1,7 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { Status } from './entries.constants.js';
 import { PG_POOL } from '../database/database.constants.js';
 import { Pool } from 'pg';
+
+type PgError = {
+  code?: string;
+  constraint?: string;
+};
 
 export interface Entry {
   id: number;
@@ -22,6 +32,19 @@ export interface Entry {
   updatedAt: string; // ISO
 }
 
+export type CreateEntryInput = {
+  title: string;
+  status: Status;
+  releaseYear?: number | null;
+  genre?: string | null;
+  platform?: string | null;
+  score?: number | null;
+  hoursPlayed?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  notes?: string | null;
+};
+
 type EntryRow = {
   id: number;
   platform: string | null;
@@ -38,6 +61,28 @@ type EntryRow = {
   release_year: number | null;
   genre: string | null;
 };
+
+function mapPgError(error: unknown): unknown {
+  const pgError = error as PgError;
+
+  switch (pgError?.code) {
+    case '23505':
+      return new ConflictException('Game is already in the library');
+    case '23514':
+      if (pgError.constraint === 'valid_end_date') {
+        return new BadRequestException('End date cannot be before start date');
+      }
+      return new BadRequestException('Invalid entry data');
+    case '23502':
+      return new BadRequestException('Missing required field');
+    case '22P02':
+      return new BadRequestException('Invalid value');
+    default:
+      return error instanceof Error
+        ? error
+        : new Error('Unexpected database error');
+  }
+}
 
 function toDateOnly(values: Date | null): string | null {
   if (values === null) {
@@ -59,9 +104,28 @@ const ENTRY_SELECT = `
   JOIN games g ON g.id = e.game_id
 `;
 
+const GAME_UPSERT = `
+INSERT INTO games (title, release_year, genre)
+VALUES ($1, $2, $3)
+ON CONFLICT (title) DO UPDATE SET
+  release_year = COALESCE(EXCLUDED.release_year, games.release_year),
+  genre = COALESCE(EXCLUDED.genre, games.genre)
+RETURNING id;
+`;
+
+const ENTRY_INSERT = `
+INSERT INTO entries (
+  game_id, platform, status, score, hours_played,
+  start_date, end_date, notes
+)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING id;
+`;
+
 export interface EntriesRepository {
   findAll(filters: { status?: Status; q?: string }): Promise<Entry[]>;
   findById(id: number): Promise<Entry | null>;
+  create(input: CreateEntryInput): Promise<Entry>;
 }
 
 @Injectable()
@@ -101,6 +165,7 @@ export class PgEntriesRepository implements EntriesRepository {
 
     return rows.map((row) => this.mapRow(row));
   }
+
   async findById(id: number): Promise<Entry | null> {
     const { rows } = await this.pool.query<EntryRow>(
       `${ENTRY_SELECT}
@@ -110,5 +175,46 @@ export class PgEntriesRepository implements EntriesRepository {
     );
     const row = rows[0];
     return row ? this.mapRow(row) : null;
+  }
+
+  async create(input: CreateEntryInput): Promise<Entry> {
+    const client = await this.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      const resGame = await client.query(GAME_UPSERT, [
+        input.title,
+        input.releaseYear ?? null,
+        input.genre ?? null,
+      ]);
+      const gameId = resGame.rows[0].id;
+
+      const resEntry = await client.query(ENTRY_INSERT, [
+        gameId,
+        input.platform ?? null,
+        input.status,
+        input.score ?? null,
+        input.hoursPlayed ?? null,
+        input.startDate ?? null,
+        input.endDate ?? null,
+        input.notes ?? null,
+      ]);
+      const entryId = resEntry.rows[0].id;
+
+      const resfile = await client.query(
+        `${ENTRY_SELECT}
+        WHERE e.id = $1`,
+        [entryId],
+      );
+
+      await client.query('COMMIT');
+      return this.mapRow(resfile.rows[0]);
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw mapPgError(error);
+    } finally {
+      client.release();
+    }
   }
 }
