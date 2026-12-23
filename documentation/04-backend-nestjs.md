@@ -37,15 +37,15 @@ src/
 
 ### Módulos y responsabilidades
 
-| Archivo / clase | Responsabilidad | NO hace |
-|---|---|---|
-| `main.ts` | Crear la app, `app.setGlobalPrefix('api')`, `app.useGlobalPipes(new ValidationPipe({...}))`, escuchar en `PORT`. Habilitar `enableShutdownHooks()` para cerrar el Pool al recibir SIGTERM. | No define rutas ni lógica. |
-| `DatabaseModule` | Crear un `pg.Pool` con `DATABASE_URL` (o variables `PG*`) y exportarlo con un token (`PG_POOL`). Cerrarlo en `onModuleDestroy`. | No sabe de juegos ni de entradas. |
-| `HealthController` | `live`: responde 200 si el proceso está vivo. `ready`: hace `SELECT 1` y responde 200 o 503. | No toca tablas de negocio. |
-| `EntriesController` | Parsear `:id`, query params y body; llamar al service; responder con el código HTTP correcto. | No escribe SQL ni decide reglas de negocio. |
-| `EntriesService` | Reglas de negocio: `score` solo si está terminado, no duplicar juego en la biblioteca, validar fechas, armar la respuesta. | No conoce HTTP salvo las excepciones de Nest (`NotFoundException`, etc.). |
-| `EntriesRepository` | Todo el SQL. Mapear filas `snake_case` → objeto `camelCase`. Traducir códigos de error de Postgres a excepciones entendibles. | No decide reglas de negocio. |
-| DTOs | Forma y validación de la entrada HTTP con `class-validator`. | No acceden a la base. |
+| Archivo / clase     | Responsabilidad                                                                                                                                                                            | NO hace                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `main.ts`           | Crear la app, `app.setGlobalPrefix('api')`, `app.useGlobalPipes(new ValidationPipe({...}))`, escuchar en `PORT`. Habilitar `enableShutdownHooks()` para cerrar el Pool al recibir SIGTERM. | No define rutas ni lógica.                                                |
+| `DatabaseModule`    | Crear un `pg.Pool` con `DATABASE_URL` (o variables `PG*`) y exportarlo con un token (`PG_POOL`). Cerrarlo en `onModuleDestroy`.                                                            | No sabe de juegos ni de entradas.                                         |
+| `HealthController`  | `live`: responde 200 si el proceso está vivo. `ready`: hace `SELECT 1` y responde 200 o 503.                                                                                               | No toca tablas de negocio.                                                |
+| `EntriesController` | Parsear `:id`, query params y body; llamar al service; responder con el código HTTP correcto.                                                                                              | No escribe SQL ni decide reglas de negocio.                               |
+| `EntriesService`    | Reglas de negocio: `score` solo si está terminado, no duplicar juego en la biblioteca, validar fechas, armar la respuesta.                                                                 | No conoce HTTP salvo las excepciones de Nest (`NotFoundException`, etc.). |
+| `EntriesRepository` | Todo el SQL. Mapear filas `snake_case` → objeto `camelCase`. Traducir códigos de error de Postgres a excepciones entendibles.                                                              | No decide reglas de negocio.                                              |
+| DTOs                | Forma y validación de la entrada HTTP con `class-validator`.                                                                                                                               | No acceden a la base.                                                     |
 
 ### Inyección de dependencias (lo que ya viste en tu estudio)
 
@@ -63,7 +63,11 @@ src/
 Prefijo global: `/api`. Todas las respuestas en JSON. Errores con el formato estándar de Nest:
 
 ```json
-{ "statusCode": 400, "message": ["score must not be greater than 10"], "error": "Bad Request" }
+{
+  "statusCode": 400,
+  "message": ["score must not be greater than 10"],
+  "error": "Bad Request"
+}
 ```
 
 ### Representación de una entrada (`Entry`)
@@ -91,15 +95,15 @@ Prefijo global: `/api`. Todas las respuestas en JSON. Errores con el formato est
 
 ### Endpoints
 
-| Método | Ruta | Qué hace | Códigos |
-|---|---|---|---|
-| `GET` | `/api/health/live` | Proceso vivo, sin tocar la base. | 200 |
-| `GET` | `/api/health/ready` | `SELECT 1` contra PostgreSQL. | 200, 503 |
-| `GET` | `/api/entries` | Lista entradas. Query opcional: `status`, `q` (texto en el título). Orden: `updated_at DESC`. | 200, 400 (filtro inválido) |
-| `GET` | `/api/entries/:id` | Detalle de una entrada. | 200, 404, 400 (id no numérico) |
-| `POST` | `/api/entries` | Crea juego (si no existe) y entrada. | 201, 400, 409 (juego ya en biblioteca) |
-| `PATCH` | `/api/entries/:id` | Actualiza campos enviados (parcial). | 200, 400, 404, 409 (título duplicado) |
-| `DELETE` | `/api/entries/:id` | Elimina la entrada (no el juego del catálogo). | 204, 404 |
+| Método   | Ruta                | Qué hace                                                                                      | Códigos                                |
+| -------- | ------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `GET`    | `/api/health/live`  | Proceso vivo, sin tocar la base.                                                              | 200                                    |
+| `GET`    | `/api/health/ready` | `SELECT 1` contra PostgreSQL.                                                                 | 200, 503                               |
+| `GET`    | `/api/entries`      | Lista entradas. Query opcional: `status`, `q` (texto en el título). Orden: `updated_at DESC`. | 200, 400 (filtro inválido)             |
+| `GET`    | `/api/entries/:id`  | Detalle de una entrada.                                                                       | 200, 404, 400 (id no numérico)         |
+| `POST`   | `/api/entries`      | Crea juego (si no existe) y entrada.                                                          | 201, 400, 409 (juego ya en biblioteca) |
+| `PATCH`  | `/api/entries/:id`  | Actualiza campos enviados (parcial).                                                          | 200, 400, 404, 409 (título duplicado)  |
+| `DELETE` | `/api/entries/:id`  | Elimina la entrada (no el juego del catálogo).                                                | 204, 404                               |
 
 ### Body de `POST /api/entries`
 
@@ -124,26 +128,26 @@ Prefijo global: `/api`. Todas las respuestas en JSON. Errores con el formato est
 
 ### Reglas de validación (DTOs)
 
-| Campo | Validaciones |
-|---|---|
-| `title` | `@IsString()`, `@IsNotEmpty()`, `@MaxLength(200)`; recortar espacios en el service. |
-| `releaseYear` | `@IsOptional()`, `@IsInt()`, `@Min(1950)`, `@Max(2100)`. |
-| `genre` | `@IsOptional()`, `@IsString()`, `@MaxLength(80)`. |
-| `platform` | `@IsOptional()`, `@IsString()`, `@MaxLength(50)`. |
-| `status` | `@IsOptional()`, `@IsIn(['pending','playing','completed','dropped'])`. |
-| `score` | `@IsOptional()`, `@IsInt()`, `@Min(1)`, `@Max(10)`. |
-| `hoursPlayed` | `@IsOptional()`, `@IsNumber({ maxDecimalPlaces: 1 })`, `@Min(0)`, `@Max(99999)`. |
-| `startDate`, `endDate` | `@IsOptional()`, `@IsDateString()` (formato `YYYY-MM-DD`). |
-| `notes` | `@IsOptional()`, `@IsString()`, `@MaxLength(2000)`. |
+| Campo                  | Validaciones                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `title`                | `@IsString()`, `@IsNotEmpty()`, `@MaxLength(200)`; recortar espacios en el service. |
+| `releaseYear`          | `@IsOptional()`, `@IsInt()`, `@Min(1950)`, `@Max(2100)`.                            |
+| `genre`                | `@IsOptional()`, `@IsString()`, `@MaxLength(80)`.                                   |
+| `platform`             | `@IsOptional()`, `@IsString()`, `@MaxLength(50)`.                                   |
+| `status`               | `@IsOptional()`, `@IsIn(['pending','playing','completed','dropped'])`.              |
+| `score`                | `@IsOptional()`, `@IsInt()`, `@Min(1)`, `@Max(10)`.                                 |
+| `hoursPlayed`          | `@IsOptional()`, `@IsNumber({ maxDecimalPlaces: 1 })`, `@Min(0)`, `@Max(99999)`.    |
+| `startDate`, `endDate` | `@IsOptional()`, `@IsDateString()` (formato `YYYY-MM-DD`).                          |
+| `notes`                | `@IsOptional()`, `@IsString()`, `@MaxLength(2000)`.                                 |
 
 Configuración global recomendada del `ValidationPipe`:
 
 ```ts
 new ValidationPipe({
-  whitelist: true,             // descarta campos no declarados en el DTO
-  forbidNonWhitelisted: true,  // ...y además responde 400 si mandan uno
-  transform: true,             // convierte query params al tipo del DTO
-})
+  whitelist: true, // descarta campos no declarados en el DTO
+  forbidNonWhitelisted: true, // ...y además responde 400 si mandan uno
+  transform: true, // convierte query params al tipo del DTO
+});
 ```
 
 > Cuidado con `transform` y los números: el query param `?status=` llega como string. Para filtros alcanza con `status` (string) y `q` (string). No uses `enableImplicitConversion` a ciegas con fechas y números en el body: puede convertir `"9"` en `9` sin que quieras.
@@ -195,12 +199,12 @@ RETURNING id;
 
 ### Errores de PostgreSQL que hay que traducir
 
-| Código | Significado | Respuesta HTTP |
-|---|---|---|
-| `23505` | `unique_violation` | `409 Conflict` |
-| `23514` | `check_violation` | `400 Bad Request` con mensaje de la regla |
-| `23502` | `not_null_violation` | `400 Bad Request` |
-| `22P02` | `invalid_text_representation` (por ejemplo `id` = `"abc"`) | `400 Bad Request` |
+| Código  | Significado                                                | Respuesta HTTP                            |
+| ------- | ---------------------------------------------------------- | ----------------------------------------- |
+| `23505` | `unique_violation`                                         | `409 Conflict`                            |
+| `23514` | `check_violation`                                          | `400 Bad Request` con mensaje de la regla |
+| `23502` | `not_null_violation`                                       | `400 Bad Request`                         |
+| `22P02` | `invalid_text_representation` (por ejemplo `id` = `"abc"`) | `400 Bad Request`                         |
 
 Podés centralizarlo en un helper del repository o en un `ExceptionFilter` global. Para el MVP: helper en el repository que recibe el error de `pg` (tiene `.code`) y lanza la excepción de Nest correspondiente.
 
@@ -235,10 +239,10 @@ No armes el `SET` concatenando claves del body sin control. Opciones:
 
 ### Health checks (pensados para Kubernetes)
 
-| Endpoint | Qué verifica | Para qué sirve | Si falla |
-|---|---|---|---|
-| `GET /api/health/live` | Nada externo: responde `{ "status": "ok" }`. | **Liveness probe**: ¿el proceso está vivo y no colgado? | Kubernetes reinicia el pod. |
-| `GET /api/health/ready` | `SELECT 1` con timeout corto (2 s). | **Readiness probe**: ¿puedo atender tráfico? | Kubernetes lo saca del Service (no le manda tráfico) hasta que se recupere. |
+| Endpoint                | Qué verifica                                 | Para qué sirve                                          | Si falla                                                                    |
+| ----------------------- | -------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `GET /api/health/live`  | Nada externo: responde `{ "status": "ok" }`. | **Liveness probe**: ¿el proceso está vivo y no colgado? | Kubernetes reinicia el pod.                                                 |
+| `GET /api/health/ready` | `SELECT 1` con timeout corto (2 s).          | **Readiness probe**: ¿puedo atender tráfico?            | Kubernetes lo saca del Service (no le manda tráfico) hasta que se recupere. |
 
 Por qué separados: si la base está caída, reiniciar la API no arregla nada y solo empeora las cosas. Con `ready` en 503, el pod deja de recibir tráfico pero no entra en bucle de reinicios. El `ready` debe incluir la base; el `live` nunca.
 

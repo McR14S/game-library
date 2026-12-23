@@ -2,7 +2,7 @@
 
 Biblioteca personal para anotar los juegos que jugué, su estado, puntaje y horas.
 
-**Stack:** React + TypeScript (Vite) · NestJS · PostgreSQL · Docker · Kubernetes
+**Stack:** React + TypeScript (Vite) + Material UI (MUI) · NestJS · PostgreSQL · Docker · Kubernetes
 
 ## Desarrollo
 

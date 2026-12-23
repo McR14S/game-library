@@ -14,10 +14,11 @@ Se lee al empezar la **Fase 3**. La API de la Fase 2 ya funciona contra PostgreS
 
 - **Vite + React + TypeScript**: `npm create vite@latest web -- --template react-ts` (dentro de `apps/`).
 - **React Router** (`react-router-dom`) para las pantallas.
+- **Material UI (MUI)** + Emotion para los componentes visuales: `npm install @mui/material @emotion/react @emotion/styled` (opcional: `@mui/icons-material` si querés íconos). Reemplaza a Bootstrap y al CSS plano para el MVP. Se usa **MUI v7** (o la última estable al momento de instalar).
 - **Sin librería de estado global** (Redux/Zustand) en el MVP: el estado vive en cada página y en la URL.
 - **Sin librería de datos (TanStack Query) en el MVP**: primero un wrapper de `fetch` y hooks propios; entender qué resuelve hace que después valga la pena. (Se puede incorporar después sin reescribir todo; está como decisión abierta.)
 
-> Para crear el proyecto: `npm create vite@latest web -- --template react-ts` desde `apps/`. Recién después de que funcione con `npm run dev` se agrega React Router.
+> Para crear el proyecto: `npm create vite@latest web -- --template react-ts` desde `apps/`. Recién después de que funcione con `npm run dev` se agregan React Router y MUI.
 
 ---
 
@@ -182,7 +183,7 @@ Hook propio para el listado (`useEntries(filters)`): mantiene `{ data, loading, 
 
 ### Formulario (`/entries/new` y `/entries/:id/edit` — `EntryFormPage`)
 
-Campos y controles:
+Campos y controles (mapeados a MUI: `TextField`, `TextField select` + `MenuItem`, y `TextField` multiline para `notes`):
 
 | Campo | Control | Notas |
 |---|---|---|
@@ -220,10 +221,12 @@ Así el navegador pide `http://localhost:5173/api/entries`, Vite lo reenvía a `
 
 ## Estilos
 
-- Lo mínimo: CSS plano con variables (`--color-background`, `--color-text`, etc.) o CSS Modules. No hace falta Tailwind ni librería de componentes para el MVP.
-- `StatusBadge` con un color por estado (`pending` = gris, `playing` = azul, `completed` = verde, `dropped` = rojo/naranja).
-- Diseño responsive simple: una columna en móvil, grilla de 2–3 columnas en escritorio.
-- Foco visible en links y botones (no quitar `outline` sin reemplazo).
+- **Librería de componentes: Material UI (MUI).** Los componentes visuales salen de `@mui/material`; el estilo se ajusta con el prop `sx` y con el tema, no con archivos CSS sueltos. Nada de Bootstrap.
+- **Tema y base:** en `main.tsx` (o `App.tsx`) envolver la app en `<ThemeProvider theme={theme}>` y `<CssBaseline />`. El tema puede vivir en `src/theme.ts` y definir colores/typography.
+- **Equivalencias útiles:** `Button`, `IconButton`, `TextField` (input y textarea), `TextField select` + `MenuItem` (selects), `Card`/`CardContent`/`CardActionArea` (tarjeta de entrada), `Chip` (badges y filtros), `Stack` (layout en columna/fila), `Box`/`Grid` (responsive), `Alert` (errores), `Dialog` (confirmar borrado), `Snackbar` (avisos), `CircularProgress` (cargando), `Skeleton` (opcional).
+- **`StatusBadge`:** puede ser un `Chip` con `color` según el estado: `pending` = `default` (gris), `playing` = `info` (azul), `completed` = `success` (verde), `dropped` = `error` (rojo). Si querés colores propios, definilos en el tema.
+- **Responsive:** `Stack direction={{ xs: 'column', sm: 'row' }}` o `Box` con `display="grid"` y `gridTemplateColumns={{ xs: '1fr', md: 'repeat(2, 1fr)' }}` para una columna en móvil y 2–3 en escritorio.
+- **Accesibilidad:** los `TextField` de MUI ya asocian `label` e `id` si les pasás `label` y `id`; los errores van con `error` + `helperText`. No quites el foco visible (MUI lo maneja con su `outline`).
 
 ---
 

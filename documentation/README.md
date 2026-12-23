@@ -6,7 +6,7 @@ Es un proyecto fullstack para **aprender construyéndolo**:
 
 | Pieza | Tecnología |
 |---|---|
-| Frontend | React + TypeScript (Vite) |
+| Frontend | React + TypeScript (Vite) + Material UI (MUI) |
 | Backend | NestJS + TypeScript |
 | Base de datos | PostgreSQL (SQL directo con `pg`, sin ORM) |
 | Empaquetado | Docker + Docker Compose |
