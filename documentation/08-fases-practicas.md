@@ -96,25 +96,25 @@ Tamaño orientativo: **S** (unas horas), **M** (1–3 días), **L** (3–5 días
 
 ### Retos
 
-- [ ] `git switch -c feat/api` desde `main` actualizada.
-- [ ] `ConfigModule` global + validación de variables de entorno al arrancar (`PORT`, `DATABASE_URL`).
-- [ ] `DatabaseModule` global con el `pg.Pool` y cierre en shutdown; `enableShutdownHooks()` y `listen(port, '0.0.0.0')` en `main.ts`.
-- [ ] `HealthModule`: `/api/health/live` (sin base) y `/api/health/ready` (`SELECT 1`, 503 si falla).
-- [ ] Prefijo global `/api` y `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`).
-- [ ] DTOs de crear, actualizar y filtros con todas las validaciones del contrato (`CreateEntryDto`, `UpdateEntryDto`, `ListEntriesQueryDto`).
-- [ ] `EntriesRepository` (interfaz + implementación `pg`) con:
-  - [ ] listado con `JOIN` y filtros opcionales parametrizados (`$1`, `$2`),
-  - [ ] obtener por id,
-  - [ ] alta en **transacción** (upsert del juego + insert de la entrada),
-  - [ ] actualización parcial con lista blanca de columnas,
-  - [ ] baja con `RETURNING id`.
-- [ ] `EntriesService` con las reglas de negocio (`score` solo si está terminado, fechas coherentes, duplicados → 409).
-- [ ] Traducir errores de Postgres (`23505`, `23514`, `23502`, `22P02`) a 409/400/404 con mensajes claros (en inglés).
-- [ ] `EntriesController`: endpoints y códigos HTTP del contrato (201 al crear, 204 al borrar) sobre `/api/entries`.
-- [ ] Probar TODO el contrato con `curl`, incluidos los casos de error.
-- [ ] Tests unitarios del service con un repositorio falso (mínimo 4 casos).
-- [ ] (Deseable) 3–5 tests e2e con `supertest` contra una base de test.
-- [ ] Commit: `feat(api): add entries CRUD and health checks`. Cerrar la fase con merge a `main` y push.
+- [x] `git switch -c feat/api` desde `main` actualizada.
+- [x] `ConfigModule` global + validación de variables de entorno al arrancar (`PORT`, `DATABASE_URL`).
+- [x] `DatabaseModule` global con el `pg.Pool` y cierre en shutdown; `enableShutdownHooks()` y `listen(port, '0.0.0.0')` en `main.ts`.
+- [x] `HealthModule`: `/api/health/live` (sin base) y `/api/health/ready` (`SELECT 1`, 503 si falla).
+- [x] Prefijo global `/api` y `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`).
+- [x] DTOs de crear, actualizar y filtros con todas las validaciones del contrato (`CreateEntryDto`, `UpdateEntryDto`, `ListEntriesQueryDto`).
+- [x] `EntriesRepository` (interfaz + implementación `pg`) con:
+  - [x] listado con `JOIN` y filtros opcionales parametrizados (`$1`, `$2`),
+  - [x] obtener por id,
+  - [x] alta en **transacción** (upsert del juego + insert de la entrada),
+  - [x] actualización parcial con lista blanca de columnas,
+  - [x] baja con `RETURNING id`.
+- [x] `EntriesService` con las reglas de negocio (`score` solo si está terminado, fechas coherentes, duplicados → 409).
+- [x] Traducir errores de Postgres (`23505`, `23514`, `23502`, `22P02`) a 409/400/404 con mensajes claros (en inglés).
+- [x] `EntriesController`: endpoints y códigos HTTP del contrato (201 al crear, 204 al borrar) sobre `/api/entries`.
+- [x] Probar TODO el contrato con `curl`, incluidos los casos de error.
+- [x] Tests unitarios del service con un repositorio falso (mínimo 4 casos).
+- [x] (Deseable) 3–5 tests e2e con `supertest` contra una base de test.
+- [x] Commit: `feat(api): add entries CRUD and health checks`. Cerrar la fase con merge a `main` y push.
 
 ### Definición de terminado
 
@@ -233,18 +233,18 @@ Las 7 preguntas de [`07-kubernetes.md`](./07-kubernetes.md#autoevaluación-para-
 
 El MVP ya está. Estas son mejoras para seguir aprendiendo; **no se hacen todas**. Elegí las que más te sirvan para tu objetivo (por ejemplo, entrevistas o portafolio) y anotalas acá. Cada una va en su propia rama y con su propio commit/PR.
 
-| Mejora | Qué aprendés | Tamaño |
-|---|---|---|
-| **Multiusuario + auth** (`users`, `user_id` en `entries`, registro/login con hash de contraseña + JWT, guard en Nest, pantallas de login en React) | migraciones que no rompen datos existentes, seguridad, guards, contexto de usuario | L |
-| **Estadísticas** (`GET /api/stats` + dashboard simple) | `GROUP BY`, `AVG`, `COUNT FILTER`, gráficos simples | S |
-| **Paginación y orden** en el listado | `LIMIT/OFFSET`, orden seguro con lista blanca, UX de paginación | S |
-| **TanStack Query** en el frontend | caché, invalidación, mutaciones, menos código manual | S |
-| **Tests e2e del frontend** (Vitest + Testing Library) | testing de componentes y de flujos | M |
-| **CI/CD con GitHub Actions** (lint + tests + build de imágenes + push a GHCR) | integración continua, registry de imágenes, tags por commit | M |
-| **Kustomize** (`base/` + `overlays/local`) | configuración por entorno sin duplicar YAML | M |
-| **Postgres gestionado / ingress con TLS / HPA / NetworkPolicies** | conceptos de producción real | L |
-| **Integración con una API externa de juegos** (búsqueda por título que autocompleta año y género) | consumo de APIs de terceros desde el backend, manejo de claves, caché | M |
-| **Portadas** (subida o URL de imagen) | almacenamiento de archivos o URLs, validación | M |
+| Mejora                                                                                                                                             | Qué aprendés                                                                       | Tamaño |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------ |
+| **Multiusuario + auth** (`users`, `user_id` en `entries`, registro/login con hash de contraseña + JWT, guard en Nest, pantallas de login en React) | migraciones que no rompen datos existentes, seguridad, guards, contexto de usuario | L      |
+| **Estadísticas** (`GET /api/stats` + dashboard simple)                                                                                             | `GROUP BY`, `AVG`, `COUNT FILTER`, gráficos simples                                | S      |
+| **Paginación y orden** en el listado                                                                                                               | `LIMIT/OFFSET`, orden seguro con lista blanca, UX de paginación                    | S      |
+| **TanStack Query** en el frontend                                                                                                                  | caché, invalidación, mutaciones, menos código manual                               | S      |
+| **Tests e2e del frontend** (Vitest + Testing Library)                                                                                              | testing de componentes y de flujos                                                 | M      |
+| **CI/CD con GitHub Actions** (lint + tests + build de imágenes + push a GHCR)                                                                      | integración continua, registry de imágenes, tags por commit                        | M      |
+| **Kustomize** (`base/` + `overlays/local`)                                                                                                         | configuración por entorno sin duplicar YAML                                        | M      |
+| **Postgres gestionado / ingress con TLS / HPA / NetworkPolicies**                                                                                  | conceptos de producción real                                                       | L      |
+| **Integración con una API externa de juegos** (búsqueda por título que autocompleta año y género)                                                  | consumo de APIs de terceros desde el backend, manejo de claves, caché              | M      |
+| **Portadas** (subida o URL de imagen)                                                                                                              | almacenamiento de archivos o URLs, validación                                      | M      |
 
 ### Definición de terminado de la Fase 6
 
