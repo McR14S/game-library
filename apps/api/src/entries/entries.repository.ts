@@ -45,6 +45,8 @@ export type CreateEntryInput = {
   notes?: string | null;
 };
 
+export type UpdateEntryInput = Partial<CreateEntryInput>;
+
 type EntryRow = {
   id: number;
   platform: string | null;
@@ -122,10 +124,29 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING id;
 `;
 
+const GAME_UPDATE = `UPDATE games SET
+  title = COALESCE($2, title),
+  release_year = COALESCE($3, release_year),
+  genre = COALESCE($4, genre)
+WHERE id = (SELECT game_id FROM entries WHERE id = $1)`;
+
+const ENTRY_UPDATE = `UPDATE entries SET
+  platform = COALESCE($2, platform),
+  status = COALESCE($3, status),
+  score = COALESCE($4, score),
+  hours_played = COALESCE($5, hours_played),
+  start_date = COALESCE($6, start_date),
+  end_date = COALESCE($7, end_date),
+  notes = COALESCE($8, notes),
+  updated_at = now()
+WHERE id = $1`;
+
 export interface EntriesRepository {
   findAll(filters: { status?: Status; q?: string }): Promise<Entry[]>;
   findById(id: number): Promise<Entry | null>;
   create(input: CreateEntryInput): Promise<Entry>;
+  remove(id: number): Promise<boolean>;
+  update(id: number, input: UpdateEntryInput): Promise<Entry | null>;
 }
 
 @Injectable()
@@ -210,6 +231,60 @@ export class PgEntriesRepository implements EntriesRepository {
 
       await client.query('COMMIT');
       return this.mapRow(resfile.rows[0]);
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw mapPgError(error);
+    } finally {
+      client.release();
+    }
+  }
+
+  async remove(id: number): Promise<boolean> {
+    const { rows } = await this.pool.query<{ id: number }>(
+      `DELETE FROM entries WHERE id = $1 RETURNING id`,
+      [id],
+    );
+
+    return rows.length > 0;
+  }
+
+  async update(id: number, input: UpdateEntryInput): Promise<Entry | null> {
+    const client = await this.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      await client.query(GAME_UPDATE, [
+        id,
+        input.title ?? null,
+        input.releaseYear ?? null,
+        input.genre ?? null,
+      ]);
+
+      await client.query(ENTRY_UPDATE, [
+        id,
+        input.platform ?? null,
+        input.status ?? null,
+        input.score ?? null,
+        input.hoursPlayed ?? null,
+        input.startDate ?? null,
+        input.endDate ?? null,
+        input.notes ?? null,
+      ]);
+
+      const { rows } = await client.query<EntryRow>(
+        `${ENTRY_SELECT}
+       WHERE e.id = $1`,
+        [id],
+      );
+
+      if (rows.length === 0) {
+        await client.query('ROLLBACK');
+        return null;
+      }
+
+      await client.query('COMMIT');
+      return this.mapRow(rows[0]);
     } catch (error) {
       await client.query('ROLLBACK');
       throw mapPgError(error);
